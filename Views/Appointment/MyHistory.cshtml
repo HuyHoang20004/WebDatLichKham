@@ -1,0 +1,143 @@
+@using WebDatLichKham.Helpers
+@model IEnumerable<TblAppointment>
+@{
+    ViewData["Title"] = "Lịch sử hẹn khám";
+    int lateCancelCount = ViewBag.LateCancelCount is int c ? c : 0;
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div>
+            <h1 style="color:var(--secondary);font-weight:800;">Lịch Sử Hẹn Khám Của Bạn</h1>
+            <p style="color:var(--gray);">Theo dõi trạng thái lịch hẹn, mã số khám ưu tiên, ghi chú của bác sĩ hoặc đổi/hủy lịch khi cần</p>
+        </div>
+        <a href="/Appointment/Create" class="btn btn-primary">+ Đặt lịch khám mới</a>
+    </div>
+
+    @if (lateCancelCount > 0)
+    {
+        <div style="background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:14px 18px;border-radius:12px;margin-bottom:20px;font-size:0.92rem;">
+            <strong>⚠️ Lưu ý lịch sử hủy sát giờ:</strong> Bạn đã hủy lịch sát giờ (dưới 24 giờ trước giờ khám) <strong>@lateCancelCount / 3 lần</strong>.
+            Nếu hủy lịch sát giờ <strong>quá 3 lần</strong>, tài khoản của bạn sẽ tự động bị <strong>khóa 7 ngày</strong>.
+        </div>
+    }
+
+    <div style="background:#fff;padding:16px 20px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:24px;">
+        <form method="get" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <label style="font-weight:600;">Lọc trạng thái:</label>
+            <select name="status" class="form-control" style="max-width:240px;">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="Chờ xác nhận" selected="@(ViewBag.Status == "Chờ xác nhận")">Chờ xác nhận</option>
+                <option value="Đã xác nhận" selected="@(ViewBag.Status == "Đã xác nhận")">Đã xác nhận</option>
+                <option value="Đã khám" selected="@(ViewBag.Status == "Đã khám")">Đã khám</option>
+                <option value="Đã hủy" selected="@(ViewBag.Status == "Đã hủy")">Đã hủy</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Lọc</button>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Bạn chưa có lịch hẹn khám nào. Hãy nhấn "Đặt lịch khám mới" để bắt đầu!</div>
+    }
+    else
+    {
+        <div class="grid-3">
+            @foreach (var item in Model)
+            {
+                string badgeClass = item.AppointmentStatus switch
+                {
+                    "Đã xác nhận" => "badge-confirmed",
+                    "Đã khám" => "badge-done",
+                    "Đã hủy" => "badge-cancelled",
+                    _ => "badge-pending"
+                };
+
+                bool isLateWarning = (item.AppointmentStatus == "Chờ xác nhận" || item.AppointmentStatus == "Đã xác nhận")
+                    && AppointmentWorkflowHelper.IsLateCancellation(item, DateTime.Now);
+
+                string cancelConfirmText = isLateWarning
+                    ? $"CẢNH BÁO HỦY SÁT GIỜ: Lịch hẹn #{item.AppointmentId} sắp đến giờ khám (dưới 24 giờ). Bạn đã hủy sát giờ {lateCancelCount}/3 lần — hủy quá 3 lần sẽ bị KHÓA TÀI KHOẢN 7 NGÀY! Bạn vẫn chắc chắn muốn hủy?"
+                    : "Bạn chắc chắn muốn hủy lịch hẹn này?";
+
+                <div class="card">
+                    <div class="card-body">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <span style="font-weight:700;color:var(--gray);">#@item.AppointmentId</span>
+                            <span class="badge @badgeClass">@item.AppointmentStatus</span>
+                        </div>
+
+                        <h3 style="color:var(--secondary);font-size:1.08rem;margin-bottom:8px;">🩺 @item.Doctor?.DoctorName</h3>
+                        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:4px;">🏥 @item.Hospital?.HospitalName</p>
+                        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:4px;">🧬 @item.Specialization?.SpecializationName</p>
+                        <p style="font-size:0.9rem;margin-bottom:4px;"><strong>📅 Ngày hẹn:</strong> @item.AppointmentDate.ToString("dd/MM/yyyy")</p>
+                        <p style="font-size:0.9rem;margin-bottom:8px;"><strong>⏰ Giờ hẹn:</strong> @item.AppointmentTime</p>
+
+                        @if (item.AppointmentStatus == "Đã xác nhận" && !string.IsNullOrWhiteSpace(item.CheckinCode))
+                        {
+                            <div style="background:#ecfdf5;border:1px solid #10b981;padding:12px;border-radius:10px;margin-bottom:12px;font-size:0.86rem;">
+                                <div style="color:#065f46;font-weight:800;font-size:0.95rem;margin-bottom:4px;">🎫 MÃ SỐ KHÁM: @item.CheckinCode</div>
+                                <div style="color:#047857;margin-bottom:6px;">
+                                    <strong>📍 Hướng dẫn:</strong> @item.RoomInfo. Quý khách đi thẳng lên phòng khám trên và chờ đọc mã số cùng thông tin cá nhân để vào khám.
+                                </div>
+                                <div style="background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:6px;font-size:0.82rem;line-height:1.45;">
+                                    <strong>⏰ Lưu ý đúng giờ:</strong> Vui lòng có mặt đúng giờ hẹn (@item.AppointmentTime). Nếu đến muộn sẽ bị <strong>mất lượt ưu tiên</strong> và bị đẩy ra theo thứ tự đến lấy số tại quầy!
+                                </div>
+                            </div>
+                        }
+
+                        <div style="background:#f8fafc;padding:10px;border-radius:8px;font-size:0.88rem;margin-bottom:10px;">
+                            <strong>Triệu chứng:</strong> @item.AppDescribe
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(item.DoctorNote))
+                        {
+                            <div style="background:#ecfdf5;padding:10px;border-radius:8px;font-size:0.86rem;color:#065f46;margin-bottom:10px;">
+                                <strong>📋 Ghi chú bác sĩ:</strong> @item.DoctorNote
+                                @if (item.FollowUpDate.HasValue)
+                                {
+                                    <div style="margin-top:4px;"><strong>🗓️ Tái khám:</strong> @item.FollowUpDate.Value.ToString("dd/MM/yyyy")</div>
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(item.CancelReason))
+                        {
+                            <div style="background:#fef2f2;padding:10px;border-radius:8px;font-size:0.86rem;color:#991b1b;margin-bottom:10px;">
+                                <strong>Lý do hủy:</strong> @item.CancelReason
+                                @if (item.IsLateCancel)
+                                {
+                                    <div style="margin-top:4px;font-weight:700;">⚠️ Đã tính 1 lần hủy sát giờ</div>
+                                }
+                            </div>
+                        }
+
+                        @if (item.MedicalRecord != null)
+                        {
+                            <a href="/PatientProfile/MedicalRecordDetails/@item.MedicalRecord.RecordId" class="btn btn-primary" style="width:100%;margin-top:6px;padding:8px;font-size:0.86rem;">
+                                📄 Xem hồ sơ bệnh án (@item.MedicalRecord.RecordCode)
+                            </a>
+                        }
+
+                        @if (item.AppointmentStatus == "Chờ xác nhận" || item.AppointmentStatus == "Đã xác nhận")
+                        {
+                            if (isLateWarning)
+                            {
+                                <div style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;padding:8px 10px;border-radius:8px;font-size:0.8rem;margin-bottom:8px;">
+                                    ⚠️ Lịch sắp diễn ra (&lt; 24h). Hủy lúc này sẽ tính là <strong>hủy sát giờ</strong> (@lateCancelCount/3).
+                                </div>
+                            }
+                            <div style="display:flex;gap:8px;margin-top:12px;">
+                                <a href="/Appointment/Reschedule/@item.AppointmentId" class="btn btn-outline" style="flex:1;padding:8px;font-size:0.85rem;">Đổi lịch</a>
+                                <form asp-action="Cancel" asp-route-id="@item.AppointmentId" method="post" style="flex:1;" onsubmit="return confirm('@Html.Raw(cancelConfirmText.Replace("'", "\\'"))');">
+                                    <input type="hidden" name="cancelReason" value="Bệnh nhân chủ động hủy lịch hẹn" />
+                                    <button type="submit" class="btn btn-danger" style="width:100%;padding:8px;font-size:0.85rem;">Hủy lịch</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

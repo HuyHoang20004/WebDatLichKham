@@ -1,0 +1,69 @@
+@model TblDoctor
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân Bác sĩ";
+    var hospitals = ViewBag.Hospitals as List<TblHospital> ?? new List<TblHospital>();
+    var specs = ViewBag.Specializations as List<TblSpecialization> ?? new List<TblSpecialization>();
+}
+
+<div class="card-box" style="max-width:740px;margin:0 auto;">
+    <h3 style="margin-bottom:18px;">Chỉnh sửa thông tin cá nhân & chuyên môn</h3>
+    <form asp-action="Index" method="post" enctype="multipart/form-data">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Họ và tên *</label>
+                <input type="text" name="DoctorName" value="@Model.DoctorName" class="form-control" required />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Email tài khoản</label>
+                <input type="email" value="@Model.User?.Email" class="form-control" readonly />
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Chuyên khoa</label>
+                <select name="SpecializationsId" class="form-control">
+                    @foreach (var s in specs)
+                    {
+                        <option value="@s.SpecializationsId" selected="@(Model.SpecializationsId == s.SpecializationsId)">@s.SpecializationName</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Bệnh viện</label>
+                <select name="HospitalId" class="form-control">
+                    @foreach (var h in hospitals)
+                    {
+                        <option value="@h.HospitalId" selected="@(Model.HospitalId == h.HospitalId)">@h.HospitalName</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Khoa công tác</label>
+                <input type="text" name="Department" value="@Model.Department" class="form-control" />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Kinh nghiệm</label>
+                <input type="text" name="Experience" value="@Model.Experience" class="form-control" />
+            </div>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Bằng cấp</label>
+            <input type="text" name="Degree" value="@Model.Degree" class="form-control" />
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Chứng chỉ & Giải thưởng</label>
+            <input type="text" name="AwardsCertifications" value="@Model.AwardsCertifications" class="form-control" />
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Mô tả hồ sơ</label>
+            <textarea name="ProfileDescription" rows="3" class="form-control">@Model.ProfileDescription</textarea>
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Cập nhật ảnh đại diện</label>
+            <input type="file" name="imageFile" accept="image/*" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+    </form>
+</div>

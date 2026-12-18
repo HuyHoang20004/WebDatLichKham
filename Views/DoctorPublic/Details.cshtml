@@ -1,0 +1,59 @@
+@model TblDoctor
+@{
+    ViewData["Title"] = Model.DoctorName;
+    var activeSchedules = Model.TblSchedules.Where(s => s.IsAvailable).OrderBy(s => s.WorkDate).ThenBy(s => s.ScheduleTime).ToList();
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="background:#fff;padding:34px;border-radius:16px;border:1px solid #e2e8f0;">
+        <div class="grid-2" style="grid-template-columns:300px 1fr;gap:32px;align-items:start;">
+            <div class="doctor-avatar" style="height:300px;border-radius:14px;">
+                @if (!string.IsNullOrEmpty(Model.Image) && System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", Model.Image.TrimStart('/'))))
+                {
+                    <img src="@Model.Image" alt="@Model.DoctorName" />
+                }
+                else
+                {
+                    <span>👨‍⚕️</span>
+                }
+            </div>
+
+            <div>
+                <span class="section-badge">@Model.Specialization?.SpecializationName</span>
+                <h1 style="color:var(--secondary);font-weight:800;margin-bottom:10px;">@Model.DoctorName</h1>
+                <p style="margin-bottom:8px;"><strong>🏥 Bệnh viện:</strong> @Model.Hospital?.HospitalName (@Model.Hospital?.HospitalAddress)</p>
+                <p style="margin-bottom:8px;"><strong>🩺 Khoa làm việc:</strong> @Model.Department</p>
+                <p style="margin-bottom:8px;"><strong>🎓 Bằng cấp:</strong> @Model.Degree</p>
+                <p style="margin-bottom:8px;"><strong>⏳ Kinh nghiệm:</strong> @Model.Experience</p>
+                <p style="margin-bottom:16px;"><strong>🏆 Chứng chỉ & Giải thưởng:</strong> @Model.AwardsCertifications</p>
+
+                <div style="background:#f8fafc;padding:16px;border-radius:10px;margin-bottom:20px;">
+                    <strong>Giới thiệu chuyên môn:</strong>
+                    <p style="color:var(--gray);margin-top:6px;">@Model.ProfileDescription</p>
+                </div>
+
+                <h3 style="margin-bottom:10px;color:var(--secondary);">⏰ Khung giờ làm việc đang mở</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;">
+                    @if (activeSchedules.Count == 0)
+                    {
+                        <span style="color:var(--gray);">Bác sĩ chưa đăng ký khung giờ làm việc.</span>
+                    }
+                    else
+                    {
+                        foreach (var s in activeSchedules)
+                        {
+                            <span class="badge" style="background:var(--primary-light);color:var(--primary);padding:7px 14px;font-size:0.86rem;">
+                                @(s.WorkDate.HasValue ? s.WorkDate.Value.ToString("dd/MM/yyyy") + " | " : "Hàng ngày | ")@s.ScheduleTime
+                            </span>
+                        }
+                    }
+                </div>
+
+                <div style="display:flex;gap:12px;">
+                    <a href="/Appointment/Create?doctorId=@Model.DoctorId" class="btn btn-primary" style="padding:12px 26px;">🗓️ Đặt lịch với bác sĩ này</a>
+                    <a href="/DoctorPublic" class="btn btn-outline">← Quay lại danh sách</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

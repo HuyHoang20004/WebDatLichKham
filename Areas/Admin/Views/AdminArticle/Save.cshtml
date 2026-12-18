@@ -1,0 +1,57 @@
+@model TblArticle
+@{
+    bool isAdd = Model.ArticleId == 0;
+    ViewData["Title"] = isAdd ? "Thêm Bài viết mới" : "Cập nhật Bài viết";
+    var doctors = ViewBag.Doctors as List<TblDoctor> ?? new List<TblDoctor>();
+    var specs = ViewBag.Specializations as List<TblSpecialization> ?? new List<TblSpecialization>();
+}
+
+<div class="card-box" style="max-width:760px;margin:0 auto;">
+    <h3 style="margin-bottom:20px;">@ViewData["Title"]</h3>
+    <form asp-action="Save" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="ArticleId" value="@Model.ArticleId" />
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Tiêu đề bài viết *</label>
+            <input type="text" name="Title" value="@Model.Title" class="form-control" required />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Chuyên mục</label>
+                <select name="CategoryId" class="form-control">
+                    <option value="">-- Chọn chuyên mục --</option>
+                    @foreach (var s in specs)
+                    {
+                        <option value="@s.SpecializationName" selected="@(Model.CategoryId == s.SpecializationName)">@s.SpecializationName</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Bác sĩ viết bài</label>
+                <select name="DoctorId" class="form-control">
+                    <option value="">-- Quản trị viên --</option>
+                    @foreach (var d in doctors)
+                    {
+                        <option value="@d.DoctorId" selected="@(Model.DoctorId == d.DoctorId)">@d.DoctorName</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Nội dung *</label>
+            <textarea name="Content" rows="8" class="form-control" required>@Model.Content</textarea>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Hình ảnh minh họa</label>
+            <input type="file" name="imageFile" accept="image/*" class="form-control" />
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Lưu bài viết</button>
+            <a href="/Admin/AdminArticle" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>

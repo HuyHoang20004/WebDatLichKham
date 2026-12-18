@@ -1,0 +1,154 @@
+@using System.Security.Claims
+@inject WebDatLichKham.Data.ApplicationDbContext DbContext
+@{
+    int unreadNotifCount = 0;
+    if (User.Identity != null && User.Identity.IsAuthenticated && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid))
+    {
+        unreadNotifCount = DbContext.TblNotifications.Count(n => n.UserId == uid && !n.IsRead);
+    }
+    var primaryHospital = DbContext.TblHospitals.OrderBy(h => h.HospitalId).FirstOrDefault();
+    var adminUser = DbContext.TblUsers.Where(u => u.RoleId == 1).OrderBy(u => u.UserId).FirstOrDefault();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Trang chủ") - Klinik Đặt Lịch Khám TP. Vinh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/assets/base.css" />
+    <link rel="stylesheet" href="~/assets/home.css" />
+</head>
+<body>
+    <header class="header">
+        <div class="container nav-wrap">
+            <a href="/" class="logo">
+                <span style="display:inline-flex;width:36px;height:36px;border-radius:10px;background:#0463FA;color:#fff;align-items:center;justify-content:center;font-size:1.2rem;">🏥</span>
+                <span>Klinik Vinh</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="/">Trang chủ</a>
+                <a href="/Home/About">Giới thiệu</a>
+                <a href="/DoctorPublic">Bác sĩ</a>
+                <a href="/Home/Hospitals">Bệnh viện</a>
+                <a href="/Home/Specializations">Chuyên khoa</a>
+                <a href="/Article">Bài viết</a>
+                <a href="/Home/Contact">Liên hệ</a>
+            </nav>
+
+            <div style="display:flex;align-items:center;gap:12px;white-space:nowrap;">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    @if (User.IsInRole("1"))
+                    {
+                        <a href="/Admin" class="btn btn-outline" style="border-color:#f59e0b;color:#b45309;background:#fffbeb;">⚙️ Quản trị</a>
+                    }
+                    else if (User.IsInRole("3"))
+                    {
+                        <a href="/Doctor" class="btn btn-outline" style="border-color:#10b981;color:#047857;background:#ecfdf5;">🩺 Cổng Bác sĩ</a>
+                    }
+
+                    <a href="/Notification" class="btn btn-outline" style="padding:8px 12px;border-color:#cbd5e1;color:#334155;" title="Thông báo">
+                        🔔 @if (unreadNotifCount > 0) { <span style="background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:0.75rem;">@unreadNotifCount</span> }
+                    </a>
+
+                    <div class="user-menu">
+                        <button type="button" id="userMenuToggle" class="user-menu-btn">
+                            👤 @User.Identity.Name ▾
+                        </button>
+                        <div id="userDropdownMenu" class="user-dropdown">
+                            <a href="/Notification">🔔 Thông báo (@unreadNotifCount mới)</a>
+                            @if (User.IsInRole("2"))
+                            {
+                                <a href="/PatientProfile">📋 Hồ sơ & Sức khỏe</a>
+                                <a href="/Appointment/MyHistory">🗓️ Lịch sử hẹn khám</a>
+                                <a href="/PatientProfile/ChangePassword">🔐 Đổi mật khẩu</a>
+                            }
+                            else if (User.IsInRole("3"))
+                            {
+                                <a href="/Doctor">🩺 Bảng điều khiển Bác sĩ</a>
+                                <a href="/Doctor/Schedule">⏰ Lịch làm việc</a>
+                                <a href="/Doctor/Profile">👤 Hồ sơ cá nhân</a>
+                            }
+                            else if (User.IsInRole("1"))
+                            {
+                                <a href="/Admin">📊 Trang quản trị</a>
+                            }
+                            <a href="/Account/Logout" style="color:#ef4444;border-top:1px solid #f1f5f9;">🚪 Đăng xuất</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="btn btn-outline">Đăng nhập</a>
+                    <a href="/Account/Register" class="btn btn-outline" style="border-color:#cbd5e1;color:#334155;">Đăng ký</a>
+                }
+
+                <a href="/Appointment/Create" class="btn btn-primary">Đặt lịch khám →</a>
+            </div>
+        </div>
+    </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="container" style="margin-top:20px;">
+            <div class="alert alert-success">✅ @TempData["Success"]</div>
+        </div>
+    }
+    @if (TempData["Warning"] != null)
+    {
+        <div class="container" style="margin-top:20px;">
+            <div class="alert" style="background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:14px 18px;border-radius:10px;font-weight:500;">⚠️ @TempData["Warning"]</div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="container" style="margin-top:20px;">
+            <div class="alert alert-danger">⚠️ @TempData["Error"]</div>
+        </div>
+    }
+
+    @RenderBody()
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4 style="font-size:1.3rem;">🏥 Klinik Vinh</h4>
+                    <p style="font-size:0.92rem;line-height:1.7;">
+                        Hệ thống đặt lịch khám trực tuyến tại Thành phố Vinh, Nghệ An. Kết nối nhanh chóng bệnh nhân với đội ngũ bác sĩ chuyên khoa uy tín.
+                    </p>
+                </div>
+                <div>
+                    <h4>Liên kết nhanh</h4>
+                    <a href="/">Trang chủ</a>
+                    <a href="/Home/About">Giới thiệu hệ thống</a>
+                    <a href="/DoctorPublic">Đội ngũ bác sĩ</a>
+                    <a href="/Home/Hospitals">Hệ thống bệnh viện</a>
+                </div>
+                <div>
+                    <h4>Dịch vụ</h4>
+                    <a href="/Home/Specializations">Danh mục chuyên khoa</a>
+                    <a href="/Appointment/Create">Đặt lịch khám trực tuyến</a>
+                    <a href="/Appointment/MyHistory">Tra cứu lịch sử khám</a>
+                    <a href="/PatientProfile">Hồ sơ sức khỏe</a>
+                </div>
+                <div>
+                    <h4>Thông tin liên hệ</h4>
+                    <p style="font-size:0.9rem;margin-bottom:8px;">📍 @(primaryHospital?.City ?? "Thành phố Vinh"), Tỉnh Nghệ An</p>
+                    <p style="font-size:0.9rem;margin-bottom:8px;">📞 Hotline: @(primaryHospital?.PhoneNumber ?? "Chưa cập nhật")</p>
+                    <p style="font-size:0.9rem;">📧 @(adminUser?.Email ?? primaryHospital?.HospitalEmail ?? "Chưa cập nhật")</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 Klinik Vinh - Website Đặt Lịch Khám (ASP.NET Core MVC & SQL Server).</span>
+                <span>Đồ án Chuyên ngành CNTT</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/assets/main.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

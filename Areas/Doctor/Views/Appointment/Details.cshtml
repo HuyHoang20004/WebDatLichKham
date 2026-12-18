@@ -1,0 +1,157 @@
+@model TblAppointment
+@{
+    ViewData["Title"] = $"Chi tiết lịch hẹn #{Model.AppointmentId}";
+    var health = Model.Patient?.TblHealths.OrderByDescending(h => h.UpdatedAt).FirstOrDefault();
+    var rec = Model.MedicalRecord;
+    string suggestedRoom = ViewBag.SuggestedRoomInfo as string ?? "";
+}
+
+<div style="margin-bottom:16px;">
+    <a href="/Doctor/Appointment" class="btn btn-secondary">← Quay lại danh sách lịch hẹn</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+    <div>
+        <div class="card-box">
+            <h3 style="margin-bottom:14px;color:#065f46;">Thông tin cuộc hẹn & Bệnh nhân</h3>
+            <p style="margin-bottom:8px;"><strong>Mã lịch hẹn:</strong> #@Model.AppointmentId</p>
+            <p style="margin-bottom:8px;"><strong>Trạng thái hiện tại:</strong> <span style="color:#059669;font-weight:700;">@Model.AppointmentStatus</span></p>
+            <p style="margin-bottom:8px;"><strong>Ngày khám:</strong> @Model.AppointmentDate.ToString("dd/MM/yyyy") | <strong>Giờ:</strong> @Model.AppointmentTime</p>
+            <p style="margin-bottom:8px;"><strong>Bệnh viện:</strong> @Model.Hospital?.HospitalName</p>
+            <p style="margin-bottom:8px;"><strong>Chuyên khoa:</strong> @Model.Specialization?.SpecializationName</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.CheckinCode))
+            {
+                <div style="background:#ecfdf5;border:1px solid #10b981;padding:12px;border-radius:10px;margin:12px 0;">
+                    <div style="font-size:0.85rem;color:#065f46;font-weight:700;">🎫 MÃ SỐ KHÁM ĐÃ CẤP: <span style="font-size:1.05rem;">@Model.CheckinCode</span></div>
+                    <div style="font-size:0.88rem;color:#047857;margin-top:4px;"><strong>Hướng dẫn phòng khám:</strong> @Model.RoomInfo</div>
+                </div>
+            }
+
+            <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;" />
+            <p style="margin-bottom:6px;"><strong>Bệnh nhân:</strong> @Model.Patient?.PatientName (@Model.Patient?.Gender)</p>
+            <p style="margin-bottom:6px;"><strong>SĐT:</strong> @Model.Patient?.PhoneNumber | <strong>Email:</strong> @Model.Patient?.User?.Email</p>
+            <p style="margin-bottom:6px;"><strong>Địa chỉ:</strong> @Model.Patient?.PaAddress</p>
+            @if (health != null)
+            {
+                <p style="margin-bottom:6px;"><strong>Chỉ số sức khỏe:</strong> Tuổi @health.Age | Nặng @health.Weight kg | Cao @health.Height cm</p>
+            }
+            <div style="background:#f8fafc;padding:12px;border-radius:8px;margin-top:10px;">
+                <strong>Triệu chứng / Mô tả từ bệnh nhân:</strong>
+                <p style="margin-top:4px;color:#334155;">@Model.AppDescribe</p>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+            {
+                <div style="background:#fef2f2;padding:12px;border-radius:8px;margin-top:10px;color:#991b1b;">
+                    <strong>Lý do hủy:</strong> @Model.CancelReason
+                </div>
+            }
+        </div>
+
+        <div class="card-box">
+            <h3 style="margin-bottom:14px;color:#065f46;">Cập nhật trạng thái lịch hẹn (PB-22)</h3>
+            <p style="font-size:0.85rem;color:#475569;margin-bottom:12px;">
+                Khi chọn <strong>Chấp nhận lịch hẹn (Đã xác nhận)</strong>, hệ thống tự động tạo <strong>Mã số khám</strong>, gửi hướng dẫn đi thẳng lên phòng khám và cảnh báo bệnh nhân đến đúng giờ để giữ lượt ưu tiên.
+            </p>
+            <form asp-action="UpdateStatus" asp-route-id="@Model.AppointmentId" method="post">
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Chọn trạng thái mới</label>
+                    <select id="statusSelect" name="status" class="form-control" required>
+                        <option value="Chờ xác nhận" selected="@(Model.AppointmentStatus == "Chờ xác nhận")">Đợi / Chờ xác nhận</option>
+                        <option value="Đã xác nhận" selected="@(Model.AppointmentStatus == "Đã xác nhận")">Chấp nhận lịch hẹn (Đã xác nhận)</option>
+                        <option value="Đã khám" selected="@(Model.AppointmentStatus == "Đã khám")">Đã khám</option>
+                        <option value="Đã hủy" selected="@(Model.AppointmentStatus == "Đã hủy")">Từ chối / Hủy lịch hẹn</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Hướng dẫn đi lên phòng khám (hiển thị cho bệnh nhân khi xác nhận)</label>
+                    <input type="text" name="roomInfo" value="@suggestedRoom" class="form-control" placeholder="VD: Tầng 2 - Phòng khám 204 Khoa Tim mạch..." />
+                </div>
+                <div id="cancelReasonWrap" style="margin-bottom:14px;">
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Lý do hủy (Bắt buộc nếu chọn Hủy lịch hẹn)</label>
+                    <input type="text" name="cancelReason" value="@Model.CancelReason" class="form-control" placeholder="Nhập lý do gửi cho bệnh nhân..." />
+                </div>
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Xác nhận cập nhật trạng thái lịch hẹn này?');">Lưu trạng thái & Gửi thông báo</button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div class="card-box" style="border:2px solid #10b981;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="color:#065f46;margin:0;">📂 Đẩy Hồ sơ Bệnh án Sau Khám lên Hệ thống</h3>
+                @if (rec != null)
+                {
+                    <span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">Đã có bệnh án: @rec.RecordCode</span>
+                }
+            </div>
+            <p style="font-size:0.85rem;color:#475569;margin-bottom:14px;">
+                Sau khi khám xong, bác sĩ nhập kết quả bệnh án bên dưới. Khi lưu, hệ thống tự động cập nhật trạng thái <strong>"Đã khám"</strong> và cho phép bệnh nhân xem ngay trong Hồ sơ cá nhân.
+            </p>
+            <form asp-action="PushMedicalRecord" asp-route-id="@Model.AppointmentId" method="post" enctype="multipart/form-data">
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-weight:600;margin-bottom:5px;">Chẩn đoán bệnh *</label>
+                    <input type="text" name="diagnosis" value="@(rec?.Diagnosis)" class="form-control" placeholder="VD: Viêm họng cấp / Tăng huyết áp độ 1..." required />
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-weight:600;margin-bottom:5px;">Triệu chứng lâm sàng</label>
+                    <textarea name="symptoms" rows="2" class="form-control" placeholder="Triệu chứng ghi nhận khi khám...">@(rec?.Symptoms ?? Model.AppDescribe)</textarea>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-weight:600;margin-bottom:5px;">Khám lâm sàng & Sinh hiệu</label>
+                    <textarea name="clinicalExamination" rows="2" class="form-control" placeholder="VD: Mạch 78 l/p, HA 120/80 mmHg, nhịp thở đều...">@(rec?.ClinicalExamination)</textarea>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-weight:600;margin-bottom:5px;">Kết quả xét nghiệm / Cận lâm sàng</label>
+                    <textarea name="testResults" rows="2" class="form-control" placeholder="VD: Xét nghiệm máu trong giới hạn bình thường, X-quang phổi bình thường...">@(rec?.TestResults)</textarea>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-weight:600;margin-bottom:5px;">Đơn thuốc & Phác đồ điều trị</label>
+                    <textarea name="prescription" rows="3" class="form-control" placeholder="Tên thuốc, hàm lượng, liều dùng sáng/trưa/tối...">@(rec?.Prescription)</textarea>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block;font-weight:600;margin-bottom:5px;">Lời dặn của bác sĩ</label>
+                    <textarea name="doctorAdvice" rows="2" class="form-control" placeholder="Chế độ ăn uống, sinh hoạt, dấu hiệu cần tái khám ngay...">@(rec?.DoctorAdvice)</textarea>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                    <div>
+                        <label style="display:block;font-weight:600;margin-bottom:5px;">Ngày hẹn tái khám</label>
+                        <input type="date" name="followUpDate" value="@((rec?.FollowUpDate ?? Model.FollowUpDate)?.ToString("yyyy-MM-dd"))" class="form-control" />
+                    </div>
+                    <div>
+                        <label style="display:block;font-weight:600;margin-bottom:5px;">Tệp kết quả (PDF/Ảnh, tùy chọn)</label>
+                        <input type="file" name="attachmentFile" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="form-control" />
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(rec?.AttachmentUrl))
+                {
+                    <div style="margin-bottom:12px;font-size:0.85rem;">
+                        📎 File hiện tại: <a href="@rec.AttachmentUrl" target="_blank" style="color:#059669;font-weight:600;">Xem tệp bệnh án</a>
+                    </div>
+                }
+                <button type="submit" class="btn btn-primary" style="width:100%;">📤 Cập nhật 'Đã khám' & Đẩy Hồ sơ Bệnh án</button>
+            </form>
+        </div>
+
+        <div class="card-box">
+            <h3 style="margin-bottom:14px;color:#065f46;">Quản lý Ghi chú nhanh cuộc hẹn (PB-23)</h3>
+            <form asp-action="SaveNote" asp-route-id="@Model.AppointmentId" method="post">
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Ghi chú nhanh *</label>
+                    <textarea name="doctorNote" rows="3" class="form-control" placeholder="Nhập ghi chú nhanh..." required>@Model.DoctorNote</textarea>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Ngày hẹn tái khám (nếu có)</label>
+                    <input type="date" name="followUpDate" value="@Model.FollowUpDate?.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-secondary">💾 Lưu ghi chú nhanh</button>
+            </form>
+            @if (!string.IsNullOrWhiteSpace(Model.DoctorNote))
+            {
+                <form asp-action="DeleteNote" asp-route-id="@Model.AppointmentId" method="post" style="margin-top:10px;" onsubmit="return confirm('Xóa ghi chú của cuộc hẹn này?');">
+                    <button type="submit" class="btn btn-danger">🗑️ Xóa ghi chú</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

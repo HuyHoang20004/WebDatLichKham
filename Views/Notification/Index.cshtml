@@ -1,0 +1,65 @@
+@model IEnumerable<TblNotification>
+@{
+    ViewData["Title"] = "Thông báo của tôi";
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px;">
+        <div>
+            <h1 style="color:var(--secondary);font-weight:800;">🔔 Lịch Sử Thông Báo (@ViewBag.UnreadCount chưa đọc)</h1>
+            <p style="color:var(--gray);">Thông báo xác nhận, thay đổi, hủy lịch hẹn và nhắc nhở lịch khám sắp tới</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a href="/Notification?unreadOnly=@(!(bool)ViewBag.UnreadOnly)" class="btn btn-outline">
+                @((bool)ViewBag.UnreadOnly ? "Xem tất cả" : "Chỉ xem chưa đọc")
+            </a>
+            <form asp-action="MarkAllAsRead" method="post">
+                <button type="submit" class="btn btn-primary">✓ Đánh dấu đã đọc tất cả</button>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Hiện tại bạn chưa có thông báo nào.</div>
+    }
+    else
+    {
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            @foreach (var n in Model)
+            {
+                <div class="card" style="border-left:4px solid @(n.IsRead ? "#cbd5e1" : "#0463FA");background:@(n.IsRead ? "#fff" : "#f8faff");">
+                    <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+                        <div style="flex:1;">
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                                <strong style="color:var(--secondary);font-size:1.03rem;">@n.Title</strong>
+                                @if (!n.IsRead)
+                                {
+                                    <span class="badge badge-confirmed">Mới</span>
+                                }
+                                <small style="color:var(--gray);">@n.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                            <p style="color:#334155;font-size:0.94rem;">@n.Message</p>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            @if (n.AppointmentId.HasValue && User.IsInRole("3"))
+                            {
+                                <a href="/Doctor/Appointment/Details/@n.AppointmentId" class="btn btn-outline" style="padding:7px 12px;font-size:0.85rem;">Xem lịch hẹn</a>
+                            }
+                            else if (n.AppointmentId.HasValue && User.IsInRole("2"))
+                            {
+                                <a href="/Appointment/MyHistory" class="btn btn-outline" style="padding:7px 12px;font-size:0.85rem;">Xem lịch hẹn</a>
+                            }
+                            @if (!n.IsRead)
+                            {
+                                <form asp-action="MarkAsRead" asp-route-id="@n.NotificationId" method="post">
+                                    <button type="submit" class="btn btn-primary" style="padding:7px 12px;font-size:0.85rem;">Đã đọc</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,26 @@
+@model IEnumerable<TblSpecialization>
+@{
+    ViewData["Title"] = "Danh mục Chuyên khoa";
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div class="section-header">
+        <span class="section-badge">Chuyên khoa y tế</span>
+        <h1 class="section-title">Danh Mục Chuyên Khoa Khám Bệnh</h1>
+    </div>
+
+    <div class="grid-3">
+        @foreach (var s in Model)
+        {
+            <div class="spec-card">
+                <div class="spec-icon">🧬</div>
+                <h3 style="color:var(--secondary);margin-bottom:8px;">@s.SpecializationName</h3>
+                <p style="color:var(--gray);font-size:0.92rem;margin-bottom:14px;">@s.Description</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.84rem;font-weight:600;color:var(--primary);">👨‍⚕️ @s.TblDoctors.Count(d => d.User != null && d.User.Status == 1) bác sĩ</span>
+                    <a href="/DoctorPublic?specializationId=@s.SpecializationsId" class="btn btn-primary" style="padding:7px 14px;font-size:0.85rem;">Tìm bác sĩ →</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,62 @@
+@model IEnumerable<TblArticle>
+@{
+    ViewData["Title"] = "Bài viết & Kiến thức y khoa";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="margin-bottom:24px;">
+        <h1 style="color:var(--secondary);font-weight:800;">📰 Bài Viết Chăm Sóc Sức Khỏe</h1>
+        <p style="color:var(--gray);">Kiến thức y khoa được chia sẻ từ đội ngũ bác sĩ chuyên khoa tại Thành phố Vinh</p>
+    </div>
+
+    <div style="background:#fff;padding:18px 22px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:26px;">
+        <form method="get" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" style="flex:1;min-width:220px;" placeholder="Tìm tiêu đề hoặc nội dung bài viết..." />
+            <select name="category" class="form-control" style="max-width:230px;">
+                <option value="">-- Tất cả chuyên mục --</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat" selected="@(ViewBag.Category == cat)">@cat</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">🔍 Tìm bài viết</button>
+            <a href="/Article" class="btn btn-outline">Xóa lọc</a>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Không tìm thấy bài viết nào phù hợp.</div>
+    }
+    else
+    {
+        <div class="grid-3">
+            @foreach (var art in Model)
+            {
+                <div class="card">
+                    @if (!string.IsNullOrEmpty(art.Image) && System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", art.Image.TrimStart('/'))))
+                    {
+                        <img src="@art.Image" alt="@art.Title" style="width:100%;height:185px;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div style="width:100%;height:140px;background:linear-gradient(135deg,#e0f2fe 0%,#dbeafe 100%);display:flex;align-items:center;justify-content:center;font-size:2.8rem;">🩺</div>
+                    }
+                    <div class="card-body">
+                        <span class="badge" style="background:var(--primary-light);color:var(--primary);margin-bottom:10px;">@(art.CategoryId ?? "Sức khỏe")</span>
+                        <h3 style="font-size:1.08rem;font-weight:700;color:var(--secondary);margin-bottom:10px;">@art.Title</h3>
+                        <p style="font-size:0.9rem;color:var(--gray);margin-bottom:14px;">
+                            @(art.Content.Length > 130 ? art.Content[..130] + "..." : art.Content)
+                        </p>
+                        <div style="font-size:0.82rem;color:#64748b;display:flex;justify-content:space-between;margin-bottom:14px;">
+                            <span>✍️ @(art.Doctor?.DoctorName ?? "Ban biên tập")</span>
+                            <span>👁️ @art.Views lượt xem</span>
+                        </div>
+                        <a href="/Article/Details/@art.ArticleId" class="btn btn-primary" style="width:100%;">Đọc chi tiết →</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

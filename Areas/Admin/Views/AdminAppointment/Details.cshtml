@@ -1,0 +1,74 @@
+@model TblAppointment
+@{
+    ViewData["Title"] = $"Chi tiết & Điều chỉnh Lịch hẹn #{Model.AppointmentId}";
+    var doctors = ViewBag.Doctors as List<TblDoctor> ?? new List<TblDoctor>();
+}
+
+<div style="margin-bottom:16px;">
+    <a href="/Admin/AdminAppointment" class="btn btn-secondary">← Quay lại danh sách</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card-box">
+        <h3 style="margin-bottom:14px;">Thông tin lịch hẹn #@Model.AppointmentId</h3>
+        <p style="margin-bottom:8px;"><strong>Bệnh nhân:</strong> @Model.Patient?.PatientName (@Model.Patient?.PhoneNumber)</p>
+        <p style="margin-bottom:8px;"><strong>Email bệnh nhân:</strong> @Model.Patient?.User?.Email</p>
+        <p style="margin-bottom:8px;"><strong>Bác sĩ phụ trách:</strong> @Model.Doctor?.DoctorName</p>
+        <p style="margin-bottom:8px;"><strong>Bệnh viện:</strong> @Model.Hospital?.HospitalName</p>
+        <p style="margin-bottom:8px;"><strong>Chuyên khoa:</strong> @Model.Specialization?.SpecializationName</p>
+        <p style="margin-bottom:8px;"><strong>Ngày giờ hiện tại:</strong> @Model.AppointmentDate.ToString("dd/MM/yyyy") | @Model.AppointmentTime</p>
+        <p style="margin-bottom:8px;"><strong>Trạng thái:</strong> @Model.AppointmentStatus</p>
+        @if (!string.IsNullOrWhiteSpace(Model.CheckinCode))
+        {
+            <p style="margin-bottom:8px;color:#059669;"><strong>Mã số khám:</strong> @Model.CheckinCode — @Model.RoomInfo</p>
+        }
+        <p style="margin-bottom:8px;"><strong>Mô tả:</strong> @Model.AppDescribe</p>
+        @if (!string.IsNullOrWhiteSpace(Model.DoctorNote))
+        {
+            <p style="margin-bottom:8px;color:#065f46;"><strong>Ghi chú bác sĩ:</strong> @Model.DoctorNote</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+        {
+            <p style="color:#b91c1c;"><strong>Lý do hủy:</strong> @Model.CancelReason</p>
+        }
+    </div>
+
+    <div class="card-box">
+        <h3 style="margin-bottom:14px;">Xác nhận / Điều chỉnh / Hủy lịch hẹn</h3>
+        <form asp-action="Update" asp-route-id="@Model.AppointmentId" method="post">
+            <div style="margin-bottom:12px;">
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Bác sĩ phụ trách</label>
+                <select name="doctorId" class="form-control">
+                    @foreach (var d in doctors)
+                    {
+                        <option value="@d.DoctorId" selected="@(Model.DoctorId == d.DoctorId)">@d.DoctorName</option>
+                    }
+                </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                <div>
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Ngày hẹn</label>
+                    <input type="date" name="appointmentDate" value="@Model.AppointmentDate.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div>
+                    <label style="display:block;font-weight:600;margin-bottom:6px;">Giờ hẹn</label>
+                    <input type="text" name="appointmentTime" value="@Model.AppointmentTime" class="form-control" required />
+                </div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Trạng thái</label>
+                <select name="appointmentStatus" class="form-control">
+                    <option value="Chờ xác nhận" selected="@(Model.AppointmentStatus == "Chờ xác nhận")">Chờ xác nhận</option>
+                    <option value="Đã xác nhận" selected="@(Model.AppointmentStatus == "Đã xác nhận")">Đã xác nhận</option>
+                    <option value="Đã khám" selected="@(Model.AppointmentStatus == "Đã khám")">Đã khám</option>
+                    <option value="Đã hủy" selected="@(Model.AppointmentStatus == "Đã hủy")">Đã hủy</option>
+                </select>
+            </div>
+            <div style="margin-bottom:16px;">
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Lý do hủy (nếu hủy)</label>
+                <input type="text" name="cancelReason" value="@Model.CancelReason" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu điều chỉnh & Thông báo</button>
+        </form>
+    </div>
+</div>

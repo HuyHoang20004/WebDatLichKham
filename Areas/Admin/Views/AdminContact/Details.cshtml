@@ -1,0 +1,36 @@
+@model TblContact
+@{
+    ViewData["Title"] = $"Phản hồi liên hệ #{Model.ContactId}";
+}
+
+<div style="margin-bottom:16px;">
+    <a href="/Admin/AdminContact" class="btn btn-secondary">← Quay lại danh sách</a>
+</div>
+
+<div class="card-box" style="max-width:720px;margin:0 auto;">
+    <h3 style="margin-bottom:18px;">Phản hồi liên hệ (Hình 3.3.6)</h3>
+
+    <div style="margin-bottom:14px;">
+        <label style="display:block;font-weight:600;margin-bottom:4px;">Tên người dùng</label>
+        <input type="text" value="@Model.ContactName (@Model.ContactEmail)" class="form-control" readonly />
+    </div>
+    <div style="margin-bottom:14px;">
+        <label style="display:block;font-weight:600;margin-bottom:4px;">Chủ đề</label>
+        <input type="text" value="@Model.Subject" class="form-control" readonly />
+    </div>
+    <div style="margin-bottom:14px;">
+        <label style="display:block;font-weight:600;margin-bottom:4px;">Nội dung liên hệ</label>
+        <textarea rows="3" class="form-control" readonly>@Model.Message</textarea>
+    </div>
+
+    <form asp-action="Reply" asp-route-id="@Model.ContactId" method="post">
+        <div style="margin-bottom:18px;">
+            <label style="display:block;font-weight:600;margin-bottom:4px;">Nội dung phản hồi *</label>
+            <textarea name="replyContent" rows="5" class="form-control" placeholder="Nhập nội dung trả lời người dùng..." required>@Model.ReplyContent</textarea>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">✉️ Gửi phản hồi</button>
+            <a href="/Admin/AdminContact" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>

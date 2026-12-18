@@ -1,0 +1,32 @@
+@model TblSpecialization
+@{
+    bool isAdd = Model.SpecializationsId == 0;
+    ViewData["Title"] = isAdd ? "Thêm Chuyên khoa mới" : "Cập nhật Chuyên khoa";
+}
+
+<div class="card-box" style="max-width:650px;margin:0 auto;">
+    <h3 style="margin-bottom:20px;">@ViewData["Title"]</h3>
+    <form asp-action="Save" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="SpecializationsId" value="@Model.SpecializationsId" />
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Tên chuyên khoa *</label>
+            <input type="text" name="SpecializationName" value="@Model.SpecializationName" class="form-control" required />
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Mô tả chuyên khoa</label>
+            <textarea name="Description" rows="4" class="form-control">@Model.Description</textarea>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Nhà tài trợ / Đơn vị</label>
+            <input type="text" name="Sponsor" value="@Model.Sponsor" class="form-control" />
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Hình ảnh minh họa</label>
+            <input type="file" name="imageFile" accept="image/*" class="form-control" />
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Lưu chuyên khoa</button>
+            <a href="/Admin/AdminSpecialization" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>

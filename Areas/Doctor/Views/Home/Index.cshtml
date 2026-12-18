@@ -1,0 +1,76 @@
+@model IEnumerable<TblAppointment>
+@{
+    ViewData["Title"] = "Bảng điều khiển Bác sĩ";
+    var doc = ViewBag.Doctor as TblDoctor;
+}
+
+<div class="card-box" style="background:linear-gradient(135deg,#059669 0%,#064e3b 100%);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+    <div>
+        <h2 style="margin-bottom:6px;">Xin chào, @doc?.DoctorName</h2>
+        <p style="color:#d1fae5;">@doc?.Specialization?.SpecializationName | @doc?.Hospital?.HospitalName</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a href="/Doctor/Appointment" class="btn" style="background:#fff;color:#065f46;">📋 Danh sách lịch hẹn</a>
+        <a href="/Notification" class="btn" style="background:#065f46;color:#fff;border:1px solid #34d399;">🔔 Thông báo (@ViewBag.UnreadNotifications)</a>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin-bottom:22px;">
+    <div class="card-box" style="margin:0;border-left:4px solid #3b82f6;">
+        <div style="color:#64748b;font-size:0.85rem;">Tổng lịch hẹn</div>
+        <div style="font-size:1.8rem;font-weight:800;">@ViewBag.TotalAppointments</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #f59e0b;">
+        <div style="color:#64748b;font-size:0.85rem;">Chờ xác nhận</div>
+        <div style="font-size:1.8rem;font-weight:800;">@ViewBag.PendingCount</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #10b981;">
+        <div style="color:#64748b;font-size:0.85rem;">Đã xác nhận</div>
+        <div style="font-size:1.8rem;font-weight:800;">@ViewBag.ConfirmedCount</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #059669;">
+        <div style="color:#64748b;font-size:0.85rem;">Đã khám xong</div>
+        <div style="font-size:1.8rem;font-weight:800;">@ViewBag.DoneCount</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #ef4444;">
+        <div style="color:#64748b;font-size:0.85rem;">Đã hủy</div>
+        <div style="font-size:1.8rem;font-weight:800;">@ViewBag.CancelledCount</div>
+    </div>
+</div>
+
+<div class="card-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>Lịch hẹn gần đây với bệnh nhân</h3>
+        <div style="display:flex;gap:8px;">
+            <a href="/Doctor/Appointment" class="btn btn-primary">Xử lý lịch hẹn →</a>
+            <a href="/Doctor/Schedule" class="btn btn-secondary">⏰ Khung giờ (@ViewBag.ActiveScheduleCount)</a>
+        </div>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Bệnh nhân</th>
+                <th>Ngày & Giờ</th>
+                <th>Triệu chứng</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>#@a.AppointmentId</td>
+                    <td style="font-weight:600;">@a.Patient?.PatientName</td>
+                    <td>@a.AppointmentDate.ToString("dd/MM/yyyy") | @a.AppointmentTime</td>
+                    <td>@a.AppDescribe</td>
+                    <td><strong>@a.AppointmentStatus</strong></td>
+                    <td>
+                        <a href="/Doctor/Appointment/Details/@a.AppointmentId" class="btn btn-primary">Chi tiết / Xử lý</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

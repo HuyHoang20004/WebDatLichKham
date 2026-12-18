@@ -1,0 +1,42 @@
+@model TblPatient
+@{
+    ViewData["Title"] = "Cập nhật thông tin Bệnh nhân";
+}
+
+<div class="card-box" style="max-width:620px;margin:0 auto;">
+    <h3 style="margin-bottom:20px;">@ViewData["Title"]</h3>
+    <form asp-action="Save" method="post">
+        <input type="hidden" name="PatientId" value="@Model.PatientId" />
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Họ và tên *</label>
+            <input type="text" name="PatientName" value="@Model.PatientName" class="form-control" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Số điện thoại</label>
+                <input type="text" name="PhoneNumber" value="@Model.PhoneNumber" class="form-control" />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Giới tính</label>
+                <select name="Gender" class="form-control">
+                    <option value="Nam" selected="@(Model.Gender == "Nam")">Nam</option>
+                    <option value="Nữ" selected="@(Model.Gender == "Nữ")">Nữ</option>
+                    <option value="Khác" selected="@(Model.Gender == "Khác")">Khác</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Ngày sinh</label>
+            <input type="date" name="DateOfBirth" value="@Model.DateOfBirth?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Địa chỉ</label>
+            <input type="text" name="PaAddress" value="@Model.PaAddress" class="form-control" />
+        </div>
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            <a href="/Admin/AdminPatient" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

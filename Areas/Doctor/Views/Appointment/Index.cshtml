@@ -1,0 +1,108 @@
+@model IEnumerable<TblAppointment>
+@{
+    ViewData["Title"] = "Danh sách lịch hẹn của Bác sĩ";
+    string filterType = ViewBag.FilterType ?? "all";
+}
+
+<div class="card-box">
+    <form method="get" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;">
+        <div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;font-size:0.85rem;">Tìm bệnh nhân / Mã</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tên, SĐT, mã hẹn..." />
+        </div>
+        <div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;font-size:0.85rem;">Lọc theo thời gian</label>
+            <select name="filterType" class="form-control">
+                <option value="all" selected="@(filterType == "all")">Tất cả thời gian</option>
+                <option value="day" selected="@(filterType == "day")">Theo ngày</option>
+                <option value="week" selected="@(filterType == "week")">Theo tuần</option>
+                <option value="month" selected="@(filterType == "month")">Theo tháng</option>
+            </select>
+        </div>
+        <div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;font-size:0.85rem;">Mốc ngày</label>
+            <input type="date" name="date" value="@ViewBag.Date" class="form-control" />
+        </div>
+        <div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;font-size:0.85rem;">Trạng thái</label>
+            <select name="status" class="form-control">
+                <option value="">-- Tất cả --</option>
+                <option value="Chờ xác nhận" selected="@(ViewBag.Status == "Chờ xác nhận")">Chờ xác nhận</option>
+                <option value="Đã xác nhận" selected="@(ViewBag.Status == "Đã xác nhận")">Đã xác nhận</option>
+                <option value="Đã khám" selected="@(ViewBag.Status == "Đã khám")">Đã khám</option>
+                <option value="Đã hủy" selected="@(ViewBag.Status == "Đã hủy")">Đã hủy</option>
+            </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Lọc lịch hẹn</button>
+            <a href="/Doctor/Appointment" class="btn btn-secondary">Đặt lại</a>
+        </div>
+    </form>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Bệnh nhân</th>
+                <th>Ngày & Giờ khám</th>
+                <th>Mô tả triệu chứng</th>
+                <th>Ghi chú / Tái khám</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">Không có lịch hẹn nào phù hợp với điều kiện lọc.</td></tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="font-weight:700;">
+                        #@item.AppointmentId
+                        @if (!string.IsNullOrWhiteSpace(item.CheckinCode))
+                        {
+                            <br /><small style="color:#059669;font-weight:700;">🎫 @item.CheckinCode</small>
+                        }
+                    </td>
+                    <td>
+                        <strong>@item.Patient?.PatientName</strong><br />
+                        <small style="color:#64748b;">📞 @item.Patient?.PhoneNumber</small>
+                    </td>
+                    <td>
+                        <strong>@item.AppointmentDate.ToString("dd/MM/yyyy")</strong><br />
+                        <small style="color:#059669;font-weight:600;">⏰ @item.AppointmentTime</small>
+                    </td>
+                    <td style="max-width:260px;">@item.AppDescribe</td>
+                    <td style="max-width:220px;">
+                        @if (!string.IsNullOrWhiteSpace(item.DoctorNote))
+                        {
+                            <small style="color:#065f46;">@item.DoctorNote</small>
+                        }
+                        else
+                        {
+                            <small style="color:#94a3b8;">Chưa có ghi chú</small>
+                        }
+                        @if (item.FollowUpDate.HasValue)
+                        {
+                            <br /><small style="color:#2563eb;font-weight:600;">Tái khám: @item.FollowUpDate.Value.ToString("dd/MM/yyyy")</small>
+                        }
+                    </td>
+                    <td>
+                        <strong>@item.AppointmentStatus</strong>
+                        @if (item.MedicalRecord != null)
+                        {
+                            <br /><small style="color:#0284c7;font-weight:600;">📂 Đã đẩy bệnh án</small>
+                        }
+                    </td>
+                    <td>
+                        <a href="/Doctor/Appointment/Details/@item.AppointmentId" class="btn btn-primary">Xử lý & Ghi chú</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

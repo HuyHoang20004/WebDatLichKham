@@ -1,0 +1,89 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản Bệnh nhân";
+}
+
+<div class="container" style="padding: 46px 20px;">
+    <div style="max-width: 580px; margin: 0 auto; background: #fff; padding: 36px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(15,23,42,0.06);">
+        <h2 style="text-align: center; font-weight: 800; color: var(--secondary); margin-bottom: 8px;">Đăng ký tài khoản Bệnh nhân</h2>
+        <p style="text-align: center; color: var(--gray); font-size: 0.92rem; margin-bottom: 24px;">Tạo tài khoản để đặt lịch khám và theo dõi hồ sơ sức khỏe</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                @Html.ValidationSummary(false, "")
+            </div>
+        }
+
+        <form asp-action="Register" method="post">
+            <div class="grid-2" style="gap:16px;">
+                <div class="form-group">
+                    <label class="form-label">Họ và tên *</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" required />
+                    <span asp-validation-for="FullName" style="color:var(--danger);font-size:0.82rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Số điện thoại *</label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="09xxxxxxxx" required />
+                    <span asp-validation-for="PhoneNumber" style="color:var(--danger);font-size:0.82rem;"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Địa chỉ Email *</label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="email@example.com" required />
+                <span asp-validation-for="Email" style="color:var(--danger);font-size:0.82rem;"></span>
+            </div>
+
+            <div class="grid-2" style="gap:16px;">
+                <div class="form-group">
+                    <label class="form-label">Ngày sinh</label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Giới tính</label>
+                    <select asp-for="Gender" class="form-control">
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Địa chỉ</label>
+                <input asp-for="Address" class="form-control" placeholder="Phường/Xã, Thành phố Vinh, Nghệ An" />
+            </div>
+
+            <div class="grid-2" style="gap:16px;">
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu *</label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Tối thiểu 6 ký tự" required />
+                    <span asp-validation-for="Password" style="color:var(--danger);font-size:0.82rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Xác nhận mật khẩu *</label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Nhập lại mật khẩu" required />
+                    <span asp-validation-for="ConfirmPassword" style="color:var(--danger);font-size:0.82rem;"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;margin-top:6px;">Đăng ký tài khoản</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px; color: var(--gray); font-size: 0.93rem;">
+            Đã có tài khoản? <a href="/Account/Login" style="color: var(--primary); font-weight: 700;">Đăng nhập</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

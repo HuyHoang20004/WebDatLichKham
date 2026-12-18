@@ -1,0 +1,144 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard Thống kê & Báo cáo";
+}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin-bottom:24px;">
+    <div class="card-box" style="margin:0;border-left:4px solid #3b82f6;">
+        <div style="color:#64748b;font-size:0.84rem;font-weight:600;">Tổng lịch hẹn</div>
+        <div style="font-size:1.9rem;font-weight:800;color:#1e293b;margin-top:4px;">@Model.TotalAppointments</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #10b981;">
+        <div style="color:#64748b;font-size:0.84rem;font-weight:600;">Đã khám xong</div>
+        <div style="font-size:1.9rem;font-weight:800;color:#059669;margin-top:4px;">@Model.DoneAppointments</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #ef4444;">
+        <div style="color:#64748b;font-size:0.84rem;font-weight:600;">Tỷ lệ hủy lịch</div>
+        <div style="font-size:1.9rem;font-weight:800;color:#dc2626;margin-top:4px;">@Model.CancelRatePercent%</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #8b5cf6;">
+        <div style="color:#64748b;font-size:0.84rem;font-weight:600;">Bác sĩ / Bệnh nhân</div>
+        <div style="font-size:1.9rem;font-weight:800;color:#1e293b;margin-top:4px;">@Model.TotalDoctors / @Model.TotalPatients</div>
+    </div>
+    <div class="card-box" style="margin:0;border-left:4px solid #f59e0b;">
+        <div style="color:#64748b;font-size:0.84rem;font-weight:600;">Liên hệ chưa trả lời</div>
+        <div style="font-size:1.9rem;font-weight:800;color:#d97706;margin-top:4px;">@Model.UnrepliedContacts</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:22px;">
+    <div class="card-box" style="margin:0;">
+        <h3 style="margin-bottom:14px;font-size:1.05rem;">📈 Biểu đồ số lượng lịch hẹn theo ngày</h3>
+        <canvas id="trendChart" height="140"></canvas>
+    </div>
+    <div class="card-box" style="margin:0;">
+        <h3 style="margin-bottom:14px;font-size:1.05rem;">🍩 Phân bố trạng thái lịch hẹn</h3>
+        <canvas id="statusChart" height="180"></canvas>
+    </div>
+</div>
+
+<div class="card-box">
+    <h3 style="margin-bottom:14px;font-size:1.05rem;">🩺 Hiệu suất làm việc của Bác sĩ (Từ SQL Server)</h3>
+    <canvas id="doctorChart" height="90" style="margin-bottom:20px;"></canvas>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Bác sĩ</th>
+                <th>Chuyên khoa</th>
+                <th>Bệnh viện</th>
+                <th>Tổng lịch hẹn</th>
+                <th>Đã khám</th>
+                <th>Đã hủy</th>
+                <th>Tỷ lệ hoàn thành</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.DoctorPerformances)
+            {
+                <tr>
+                    <td style="font-weight:700;">@p.DoctorName</td>
+                    <td>@p.SpecializationName</td>
+                    <td>@p.HospitalName</td>
+                    <td><strong>@p.TotalAppointments</strong></td>
+                    <td style="color:#059669;font-weight:700;">@p.DoneAppointments</td>
+                    <td style="color:#dc2626;">@p.CancelledAppointments</td>
+                    <td><strong>@p.CompletionRate%</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="card-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1.05rem;">📜 Nhật ký truy cập gần đây</h3>
+        <a href="/Admin/AdminUser/AccessLogs" class="btn btn-secondary">Xem tất cả</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mã Log</th>
+                <th>User ID</th>
+                <th>Hành động</th>
+                <th>IP</th>
+                <th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.RecentLogs)
+            {
+                <tr>
+                    <td>#@l.LogId</td>
+                    <td>@(l.UserId?.ToString() ?? "-")</td>
+                    <td>@l.Action</td>
+                    <td>@(l.IpAddress ?? "-")</td>
+                    <td>@l.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const trendData = @Html.Raw(Model.AppointmentTrendJson);
+    const statusData = @Html.Raw(Model.StatusChartJson);
+    const docData = @Html.Raw(Model.DoctorPerformanceJson);
+
+    new Chart(document.getElementById('trendChart'), {
+        type: 'bar',
+        data: {
+            labels: trendData.map(x => x.Date),
+            datasets: [{
+                label: 'Số lịch hẹn',
+                data: trendData.map(x => x.Count),
+                backgroundColor: '#3b82f6',
+                borderRadius: 6
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusData.map(x => x.Status),
+            datasets: [{
+                data: statusData.map(x => x.Count),
+                backgroundColor: ['#f59e0b', '#3b82f6', '#10b981', '#ef4444']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('doctorChart'), {
+        type: 'bar',
+        data: {
+            labels: docData.map(x => x.DoctorName),
+            datasets: [
+                { label: 'Tổng lịch hẹn', data: docData.map(x => x.TotalAppointments), backgroundColor: '#60a5fa' },
+                { label: 'Đã khám', data: docData.map(x => x.DoneAppointments), backgroundColor: '#10b981' }
+            ]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+</script>

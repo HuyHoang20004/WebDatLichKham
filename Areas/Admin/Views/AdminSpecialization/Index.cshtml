@@ -1,0 +1,45 @@
+@model IEnumerable<TblSpecialization>
+@{
+    ViewData["Title"] = "Quản lý Chuyên khoa";
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <form method="get" style="display:flex;gap:10px;flex:1;max-width:420px;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm chuyên khoa..." />
+        <button type="submit" class="btn btn-primary">Tìm</button>
+    </form>
+    <a href="/Admin/AdminSpecialization/Save" class="btn btn-primary">+ Thêm Chuyên khoa</a>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Tên chuyên khoa</th>
+                <th>Mô tả</th>
+                <th>Đơn vị tài trợ</th>
+                <th>Số bác sĩ</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>#@item.SpecializationsId</td>
+                    <td style="font-weight:700;">@item.SpecializationName</td>
+                    <td style="max-width:340px;">@item.Description</td>
+                    <td>@(item.Sponsor ?? "-")</td>
+                    <td>@item.TblDoctors.Count</td>
+                    <td style="white-space:nowrap;">
+                        <a href="/Admin/AdminSpecialization/Save/@item.SpecializationsId" class="btn btn-warning">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@item.SpecializationsId" method="post" style="display:inline;" onsubmit="return confirm('Xóa chuyên khoa này?');">
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

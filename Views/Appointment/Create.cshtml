@@ -1,0 +1,171 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = "Đặt lịch khám bệnh";
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="max-width: 780px; margin: 0 auto; background: #fff; padding: 36px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(15,23,42,0.06);">
+        <h2 style="text-align:center;color:var(--secondary);font-weight:800;margin-bottom:8px;">🗓️ Đặt Lịch Khám Trực Tuyến</h2>
+        <p style="text-align:center;color:var(--gray);font-size:0.93rem;margin-bottom:26px;">Chọn bệnh viện, chuyên khoa, bác sĩ và khung giờ trống phù hợp</p>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                @Html.ValidationSummary(false, "")
+            </div>
+        }
+
+        <form asp-action="Create" method="post">
+            <div class="grid-3" style="gap:14px;background:var(--primary-light);padding:16px;border-radius:12px;margin-bottom:22px;">
+                <div>
+                    <div style="font-size:0.8rem;color:var(--gray);">Họ và tên</div>
+                    <div style="font-weight:700;color:var(--secondary);">@Model.PatientName</div>
+                </div>
+                <div>
+                    <div style="font-size:0.8rem;color:var(--gray);">Số điện thoại</div>
+                    <div style="font-weight:700;color:var(--secondary);">@(Model.PatientPhone ?? "Chưa cập nhật")</div>
+                </div>
+                <div>
+                    <div style="font-size:0.8rem;color:var(--gray);">Email</div>
+                    <div style="font-weight:700;color:var(--secondary);">@Model.PatientEmail</div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap:16px;">
+                <div class="form-group">
+                    <label class="form-label">Bệnh viện (TP. Vinh)</label>
+                    <select id="hospitalSelect" asp-for="HospitalId" class="form-control">
+                        <option value="">-- Tất cả bệnh viện --</option>
+                        @foreach (var h in Model.Hospitals)
+                        {
+                            <option value="@h.HospitalId">@h.HospitalName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Chuyên khoa</label>
+                    <select id="specSelect" asp-for="SpecializationsId" class="form-control">
+                        <option value="">-- Tất cả chuyên khoa --</option>
+                        @foreach (var s in Model.Specializations)
+                        {
+                            <option value="@s.SpecializationsId">@s.SpecializationName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap:16px;">
+                <div class="form-group">
+                    <label class="form-label">Chọn Bác sĩ *</label>
+                    <select id="doctorSelect" asp-for="DoctorId" class="form-control" required>
+                        <option value="">-- Chọn bác sĩ khám --</option>
+                        @foreach (var d in Model.Doctors)
+                        {
+                            <option value="@d.DoctorId">@d.DoctorName (@d.Specialization?.SpecializationName)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ngày khám *</label>
+                    <input id="dateInput" asp-for="AppointmentDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Khung giờ trống *</label>
+                <select id="slotSelect" asp-for="AppointmentTime" class="form-control" required>
+                    <option value="">-- Chọn khung giờ khám --</option>
+                    @foreach (var slot in Model.AvailableSlots)
+                    {
+                        <option value="@slot">@slot</option>
+                    }
+                </select>
+                <small id="slotHint" style="color:var(--gray);display:block;margin-top:6px;">
+                    Chọn bác sĩ và ngày khám để hệ thống tự động tải các khung giờ còn trống.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Mô tả triệu chứng / Vấn đề sức khỏe *</label>
+                <textarea asp-for="AppDescribe" rows="4" class="form-control" placeholder="Mô tả triệu chứng bạn đang gặp phải..." required></textarea>
+            </div>
+
+            <div style="display:flex;gap:12px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;padding:13px;">✅ Xác nhận Đặt lịch khám</button>
+                <a href="/Appointment/MyHistory" class="btn btn-outline">Lịch sử hẹn khám</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const hospitalSelect = document.getElementById("hospitalSelect");
+            const specSelect = document.getElementById("specSelect");
+            const doctorSelect = document.getElementById("doctorSelect");
+            const dateInput = document.getElementById("dateInput");
+            const slotSelect = document.getElementById("slotSelect");
+            const slotHint = document.getElementById("slotHint");
+
+            async function loadDoctors() {
+                const hId = hospitalSelect.value;
+                const sId = specSelect.value;
+                const currentDoc = doctorSelect.value;
+                const res = await fetch(`/Appointment/GetDoctors?hospitalId=${encodeURIComponent(hId)}&specializationId=${encodeURIComponent(sId)}`);
+                const doctors = await res.json();
+
+                doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ khám --</option>';
+                doctors.forEach(d => {
+                    const opt = document.createElement("option");
+                    opt.value = d.doctorId;
+                    opt.textContent = d.doctorName;
+                    if (String(d.doctorId) === String(currentDoc)) opt.selected = true;
+                    doctorSelect.appendChild(opt);
+                });
+                await loadSlots();
+            }
+
+            async function loadSlots() {
+                const doctorId = doctorSelect.value;
+                const dateVal = dateInput.value;
+                const selectedSlot = "@Html.Raw(Model.AppointmentTime ?? "")";
+
+                slotSelect.innerHTML = '<option value="">-- Chọn khung giờ khám --</option>';
+                if (!doctorId || !dateVal) {
+                    slotHint.textContent = "Vui lòng chọn bác sĩ và ngày khám để tải khung giờ trống.";
+                    return;
+                }
+
+                const res = await fetch(`/Appointment/GetAvailableSlots?doctorId=${encodeURIComponent(doctorId)}&date=${encodeURIComponent(dateVal)}`);
+                const slots = await res.json();
+
+                if (slots.length === 0) {
+                    slotHint.textContent = "Bác sĩ không còn khung giờ trống vào ngày này. Vui lòng chọn ngày hoặc bác sĩ khác.";
+                    slotHint.style.color = "#ef4444";
+                } else {
+                    slotHint.textContent = `Có ${slots.length} khung giờ còn trống.`;
+                    slotHint.style.color = "#10b981";
+                    slots.forEach(s => {
+                        const opt = document.createElement("option");
+                        opt.value = s;
+                        opt.textContent = s;
+                        if (s === selectedSlot) opt.selected = true;
+                        slotSelect.appendChild(opt);
+                    });
+                }
+            }
+
+            hospitalSelect.addEventListener("change", loadDoctors);
+            specSelect.addEventListener("change", loadDoctors);
+            doctorSelect.addEventListener("change", loadSlots);
+            dateInput.addEventListener("change", loadSlots);
+
+            if (doctorSelect.value && dateInput.value && slotSelect.options.length <= 1) {
+                loadSlots();
+            }
+        });
+    </script>
+}

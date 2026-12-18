@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Giới thiệu";
+}
+
+<div class="container" style="padding: 50px 20px;">
+    <div style="background:#fff;padding:40px;border-radius:16px;border:1px solid #e2e8f0;">
+        <span class="section-badge">Giới thiệu hệ thống</span>
+        <h1 style="color:var(--secondary);font-weight:800;margin-bottom:16px;">Website Đặt Lịch Khám Trực Tuyến Tại Thành Phố Vinh</h1>
+        <p style="color:var(--gray);font-size:1.02rem;margin-bottom:24px;">
+            Hệ thống <strong>Klinik Vinh</strong> được xây dựng bằng công nghệ <strong>ASP.NET Core MVC</strong> và cơ sở dữ liệu <strong>SQL Server</strong>, giúp người dân Thành phố Vinh và tỉnh Nghệ An dễ dàng tra cứu bác sĩ, chọn bệnh viện, chọn khung giờ trống và đặt lịch khám chỉ trong vài thao tác.
+        </p>
+
+        <div class="grid-3" style="margin-top:24px;">
+            <div style="padding:22px;background:var(--primary-light);border-radius:12px;">
+                <h3 style="color:var(--primary);margin-bottom:8px;">🏥 @ViewBag.TotalHospitals Bệnh viện liên kết</h3>
+                <p style="font-size:0.92rem;color:var(--gray);">Kết nối các bệnh viện lớn trên địa bàn TP. Vinh như BV Hữu nghị Đa khoa Nghệ An, BV Đa khoa TP. Vinh, BV Quốc tế Vinh, BV Sản Nhi Nghệ An, BV Cửa Đông.</p>
+            </div>
+            <div style="padding:22px;background:var(--primary-light);border-radius:12px;">
+                <h3 style="color:var(--primary);margin-bottom:8px;">🩺 @ViewBag.TotalDoctors Bác sĩ chuyên môn cao</h3>
+                <p style="font-size:0.92rem;color:var(--gray);">Thông tin bằng cấp, kinh nghiệm, khoa công tác và khung giờ làm việc được công khai minh bạch.</p>
+            </div>
+            <div style="padding:22px;background:var(--primary-light);border-radius:12px;">
+                <h3 style="color:var(--primary);margin-bottom:8px;">🧬 @ViewBag.TotalSpecializations Chuyên khoa đa dạng</h3>
+                <p style="font-size:0.92rem;color:var(--gray);">Đáp ứng đầy đủ nhu cầu khám Nội tổng quát, Tim mạch, Tai - Mũi - Họng, Da liễu, Nhi khoa, Sản - Phụ khoa, Răng - Hàm - Mặt, Cơ xương khớp.</p>
+            </div>
+        </div>
+    </div>
+</div>

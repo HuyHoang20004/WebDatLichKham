@@ -1,0 +1,82 @@
+@model DoctorSearchViewModel
+@{
+    ViewData["Title"] = "Tìm kiếm Bác sĩ";
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <h1 style="color:var(--secondary);font-weight:800;margin-bottom:8px;">Đội Ngũ Bác Sĩ Tại Thành Phố Vinh</h1>
+    <p style="color:var(--gray);margin-bottom:24px;">Tìm kiếm bác sĩ theo tên, chuyên khoa, bệnh viện hoặc ngày làm việc</p>
+
+    <div style="background:#fff;padding:22px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:28px;">
+        <form method="get" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end;">
+            <div>
+                <label class="form-label">Từ khóa (Tên bác sĩ, khoa)</label>
+                <input type="text" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Nhập tên bác sĩ..." />
+            </div>
+            <div>
+                <label class="form-label">Chuyên khoa</label>
+                <select name="specializationId" class="form-control">
+                    <option value="">-- Tất cả chuyên khoa --</option>
+                    @foreach (var s in Model.Specializations)
+                    {
+                        <option value="@s.SpecializationsId" selected="@(Model.SpecializationId == s.SpecializationsId)">@s.SpecializationName</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Bệnh viện</label>
+                <select name="hospitalId" class="form-control">
+                    <option value="">-- Tất cả bệnh viện --</option>
+                    @foreach (var h in Model.Hospitals)
+                    {
+                        <option value="@h.HospitalId" selected="@(Model.HospitalId == h.HospitalId)">@h.HospitalName</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Ngày làm việc</label>
+                <input type="date" name="workDate" value="@Model.WorkDate?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">🔍 Tìm kiếm</button>
+                <a href="/DoctorPublic" class="btn btn-outline">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Doctors.Count == 0)
+    {
+        <div class="alert alert-info">Không tìm thấy bác sĩ phù hợp với điều kiện lọc hiện tại.</div>
+    }
+    else
+    {
+        <div class="grid-3">
+            @foreach (var doc in Model.Doctors)
+            {
+                <div class="card">
+                    <div class="doctor-avatar">
+                        @if (!string.IsNullOrEmpty(doc.Image) && System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", doc.Image.TrimStart('/'))))
+                        {
+                            <img src="@doc.Image" alt="@doc.DoctorName" />
+                        }
+                        else
+                        {
+                            <span>👨‍⚕️</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <span class="badge" style="background:var(--primary-light);color:var(--primary);margin-bottom:8px;">@doc.Specialization?.SpecializationName</span>
+                        <h3 style="font-size:1.12rem;color:var(--secondary);margin-bottom:6px;">@doc.DoctorName</h3>
+                        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:4px;">🏥 @doc.Hospital?.HospitalName</p>
+                        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:4px;">🎓 @doc.Degree</p>
+                        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:14px;">⏳ @doc.Experience</p>
+                        <div style="display:flex;gap:10px;">
+                            <a href="/DoctorPublic/Details/@doc.DoctorId" class="btn btn-outline" style="flex:1;">Xem hồ sơ</a>
+                            <a href="/Appointment/Create?doctorId=@doc.DoctorId" class="btn btn-primary" style="flex:1;">Đặt lịch</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

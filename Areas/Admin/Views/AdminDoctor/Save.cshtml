@@ -1,0 +1,90 @@
+@model TblDoctor
+@{
+    bool isAdd = Model.DoctorId == 0;
+    ViewData["Title"] = isAdd ? "Thêm Bác sĩ mới" : "Cập nhật thông tin Bác sĩ";
+    var specs = ViewBag.Specializations as List<TblSpecialization> ?? new List<TblSpecialization>();
+    var hospitals = ViewBag.Hospitals as List<TblHospital> ?? new List<TblHospital>();
+}
+
+<div class="card-box" style="max-width:740px;margin:0 auto;">
+    <h3 style="margin-bottom:20px;">@ViewData["Title"]</h3>
+    <form asp-action="Save" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="DoctorId" value="@Model.DoctorId" />
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Họ tên Bác sĩ *</label>
+                <input type="text" name="DoctorName" value="@Model.DoctorName" class="form-control" required />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Email đăng nhập *</label>
+                <input type="email" name="email" value="@ViewBag.DoctorEmail" class="form-control" required @(isAdd ? "" : "readonly") />
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">@(isAdd ? "Mật khẩu (Mặc định: 123456)" : "Mật khẩu mới (bỏ trống nếu giữ nguyên)")</label>
+                <input type="password" name="password" class="form-control" />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Khoa làm việc</label>
+                <input type="text" name="Department" value="@Model.Department" class="form-control" />
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Chuyên khoa</label>
+                <select name="SpecializationsId" class="form-control">
+                    <option value="">-- Chọn chuyên khoa --</option>
+                    @foreach (var s in specs)
+                    {
+                        <option value="@s.SpecializationsId" selected="@(Model.SpecializationsId == s.SpecializationsId)">@s.SpecializationName</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Bệnh viện công tác</label>
+                <select name="HospitalId" class="form-control">
+                    <option value="">-- Chọn bệnh viện --</option>
+                    @foreach (var h in hospitals)
+                    {
+                        <option value="@h.HospitalId" selected="@(Model.HospitalId == h.HospitalId)">@h.HospitalName</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Kinh nghiệm</label>
+                <input type="text" name="Experience" value="@Model.Experience" class="form-control" placeholder="VD: 10 năm kinh nghiệm" />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Bằng cấp</label>
+                <input type="text" name="Degree" value="@Model.Degree" class="form-control" />
+            </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Chứng chỉ & Giải thưởng</label>
+            <input type="text" name="AwardsCertifications" value="@Model.AwardsCertifications" class="form-control" />
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Mô tả hồ sơ chuyên môn</label>
+            <textarea name="ProfileDescription" rows="3" class="form-control">@Model.ProfileDescription</textarea>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Ảnh đại diện</label>
+            <input type="file" name="imageFile" accept="image/*" class="form-control" />
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Lưu hồ sơ Bác sĩ</button>
+            <a href="/Admin/AdminDoctor" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>

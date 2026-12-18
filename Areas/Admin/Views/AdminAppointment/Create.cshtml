@@ -1,0 +1,69 @@
+@model TblAppointment
+@{
+    ViewData["Title"] = "Thêm lịch hẹn mới";
+    var patients = ViewBag.Patients as List<TblPatient> ?? new List<TblPatient>();
+    var doctors = ViewBag.Doctors as List<TblDoctor> ?? new List<TblDoctor>();
+    var schedules = ViewBag.Schedules as List<string> ?? new List<string>();
+}
+
+<div class="card-box" style="max-width:680px;margin:0 auto;">
+    <h3 style="margin-bottom:18px;">Thêm lịch hẹn mới (Hình 3.3.5)</h3>
+    <form asp-action="Create" method="post">
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Bệnh nhân *</label>
+            <select name="PatientId" class="form-control" required>
+                <option value="">-- Chọn bệnh nhân --</option>
+                @foreach (var p in patients)
+                {
+                    <option value="@p.PatientId">@p.PatientName (@p.PhoneNumber)</option>
+                }
+            </select>
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Bác sĩ *</label>
+            <select name="DoctorId" class="form-control" required>
+                <option value="">-- Chọn bác sĩ --</option>
+                @foreach (var d in doctors)
+                {
+                    <option value="@d.DoctorId">@d.DoctorName - @d.Specialization?.SpecializationName (@d.Hospital?.HospitalName)</option>
+                }
+            </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Ngày hẹn *</label>
+                <input type="date" name="AppointmentDate" value="@Model.AppointmentDate.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Giờ hẹn *</label>
+                <input type="text" name="AppointmentTime" class="form-control" list="adminTimeSlots" placeholder="VD: 08:00 - 09:00" required />
+                <datalist id="adminTimeSlots">
+                    @foreach (var t in schedules)
+                    {
+                        <option value="@t"></option>
+                    }
+                </datalist>
+            </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Trạng thái</label>
+            <select name="AppointmentStatus" class="form-control">
+                <option value="Chờ xác nhận">Chờ xác nhận</option>
+                <option value="Đã xác nhận">Đã xác nhận</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Mô tả vấn đề của bệnh nhân</label>
+            <textarea name="AppDescribe" rows="3" class="form-control" placeholder="Mô tả triệu chứng hoặc yêu cầu..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Thêm lịch hẹn</button>
+            <a href="/Admin/AdminAppointment" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

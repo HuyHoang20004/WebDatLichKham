@@ -1,0 +1,70 @@
+@model IEnumerable<TblAppointment>
+@{
+    ViewData["Title"] = "Quản lý Lịch hẹn toàn hệ thống";
+    var hospitals = ViewBag.Hospitals as List<TblHospital> ?? new List<TblHospital>();
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;">
+    <form method="get" style="display:flex;gap:10px;flex:1;flex-wrap:wrap;align-items:end;">
+        <div>
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:4px;">Tìm kiếm</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Mã, bệnh nhân, bác sĩ..." />
+        </div>
+        <div>
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:4px;">Trạng thái</label>
+            <select name="status" class="form-control">
+                <option value="">-- Tất cả --</option>
+                <option value="Chờ xác nhận" selected="@(ViewBag.Status == "Chờ xác nhận")">Chờ xác nhận</option>
+                <option value="Đã xác nhận" selected="@(ViewBag.Status == "Đã xác nhận")">Đã xác nhận</option>
+                <option value="Đã khám" selected="@(ViewBag.Status == "Đã khám")">Đã khám</option>
+                <option value="Đã hủy" selected="@(ViewBag.Status == "Đã hủy")">Đã hủy</option>
+            </select>
+        </div>
+        <div>
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:4px;">Bệnh viện</label>
+            <select name="hospitalId" class="form-control">
+                <option value="">-- Tất cả --</option>
+                @foreach (var h in hospitals)
+                {
+                    <option value="@h.HospitalId" selected="@(ViewBag.HospitalId != null && (int)ViewBag.HospitalId == h.HospitalId)">@h.HospitalName</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:4px;">Ngày hẹn</label>
+            <input type="date" name="date" value="@ViewBag.Date" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Lọc</button>
+    </form>
+    <a href="/Admin/AdminAppointment/Create" class="btn btn-primary">+ Thêm lịch hẹn</a>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Bệnh nhân</th>
+                <th>Bác sĩ & Bệnh viện</th>
+                <th>Ngày & Giờ</th>
+                <th>Mô tả</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td style="font-weight:700;">#@a.AppointmentId</td>
+                    <td><strong>@a.Patient?.PatientName</strong><br /><small>@a.Patient?.PhoneNumber</small></td>
+                    <td><strong>@a.Doctor?.DoctorName</strong><br /><small style="color:#64748b;">@a.Hospital?.HospitalName</small></td>
+                    <td>@a.AppointmentDate.ToString("dd/MM/yyyy")<br /><small style="color:#2563eb;font-weight:600;">@a.AppointmentTime</small></td>
+                    <td style="max-width:240px;">@a.AppDescribe</td>
+                    <td><strong>@a.AppointmentStatus</strong></td>
+                    <td><a href="/Admin/AdminAppointment/Details/@a.AppointmentId" class="btn btn-warning">Chi tiết / Điều chỉnh</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

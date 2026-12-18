@@ -1,0 +1,55 @@
+@model IEnumerable<TblArticle>
+@{
+    ViewData["Title"] = "Quản lý Bài viết sức khỏe";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <form method="get" style="display:flex;gap:10px;flex:1;flex-wrap:wrap;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" style="max-width:250px;" placeholder="Tìm tiêu đề, nội dung..." />
+        <select name="category" class="form-control" style="max-width:200px;">
+            <option value="">-- Tất cả chuyên mục --</option>
+            @foreach (var cat in categories)
+            {
+                <option value="@cat" selected="@(ViewBag.Category == cat)">@cat</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Lọc</button>
+    </form>
+    <a href="/Admin/AdminArticle/Save" class="btn btn-primary">+ Thêm Bài viết</a>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tiêu đề</th>
+                <th>Chuyên mục</th>
+                <th>Tác giả (Bác sĩ)</th>
+                <th>Lượt xem</th>
+                <th>Ngày đăng</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>#@a.ArticleId</td>
+                    <td style="font-weight:700;max-width:280px;">@a.Title</td>
+                    <td>@(a.CategoryId ?? "-")</td>
+                    <td>@(a.Doctor?.DoctorName ?? "Quản trị viên")</td>
+                    <td>@a.Views</td>
+                    <td>@a.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td style="white-space:nowrap;">
+                        <a href="/Admin/AdminArticle/Save/@a.ArticleId" class="btn btn-warning">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@a.ArticleId" method="post" style="display:inline;" onsubmit="return confirm('Xóa bài viết này?');">
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

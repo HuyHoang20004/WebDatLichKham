@@ -1,0 +1,55 @@
+@model IEnumerable<TblPatient>
+@{
+    ViewData["Title"] = "Quản lý Bệnh nhân";
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <form method="get" style="display:flex;gap:10px;flex:1;max-width:450px;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm tên, SĐT, email bệnh nhân..." />
+        <button type="submit" class="btn btn-primary">Tìm</button>
+    </form>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Họ tên Bệnh nhân</th>
+                <th>Email & SĐT</th>
+                <th>Địa chỉ</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>#@p.PatientId</td>
+                    <td style="font-weight:700;">@p.PatientName<br /><small style="color:#64748b;">@p.Gender - @p.DateOfBirth?.ToString("dd/MM/yyyy")</small></td>
+                    <td>@p.User?.Email<br /><small>@p.PhoneNumber</small></td>
+                    <td>@p.PaAddress</td>
+                    <td>
+                        @if (p.User?.Status == 1)
+                        {
+                            <span class="badge badge-active">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-locked">Đã khóa</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a href="/Admin/AdminPatient/Save/@p.PatientId" class="btn btn-warning">Sửa</a>
+                        <form asp-action="ToggleStatus" asp-route-userId="@p.UserId" method="post" style="display:inline;">
+                            <button type="submit" class="btn @(p.User?.Status == 1 ? "btn-danger" : "btn-success")">
+                                @(p.User?.Status == 1 ? "Khóa" : "Mở khóa")
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

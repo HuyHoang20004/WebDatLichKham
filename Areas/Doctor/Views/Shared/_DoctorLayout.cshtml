@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Cổng Bác sĩ") - Klinik Doctor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; min-height: 100vh; background: #f1f5f9; color: #0f172a; }
+        .sidebar { width: 255px; background: #064e3b; color: #f8fafc; display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-brand { padding: 22px 24px; font-size: 1.35rem; font-weight: 800; color: #fff; text-decoration: none; border-bottom: 1px solid #065f46; }
+        .sidebar-brand span { color: #34d399; }
+        .sidebar-menu { flex: 1; padding: 16px 0; }
+        .menu-item { display: flex; align-items: center; gap: 10px; padding: 13px 24px; color: #a7f3d0; text-decoration: none; font-weight: 500; border-left: 4px solid transparent; transition: 0.2s; }
+        .menu-item:hover, .menu-item.active { background: #065f46; color: #fff; border-left-color: #34d399; }
+        .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar { height: 68px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+        .content-area { flex: 1; padding: 28px; }
+        .card-box { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); border: 1px solid #e2e8f0; margin-bottom: 22px; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #f8fafc; padding: 12px 14px; text-align: left; font-size: 0.82rem; color: #64748b; border-bottom: 1px solid #e2e8f0; text-transform: uppercase; }
+        .data-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.92rem; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none; border: none; }
+        .btn-primary { background: #059669; color: #fff; }
+        .btn-warning { background: #fef3c7; color: #b45309; }
+        .btn-danger { background: #fee2e2; color: #dc2626; }
+        .btn-secondary { background: #e2e8f0; color: #334155; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.93rem; outline: none; }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: 500; }
+        .alert-success { background: #dcfce7; color: #166534; }
+        .alert-danger { background: #fee2e2; color: #991b1b; }
+        @@media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .sidebar-menu { display: flex; overflow-x: auto; white-space: nowrap; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="/Doctor" class="sidebar-brand">Klinik<span>Doctor</span></a>
+        <div class="sidebar-menu">
+            <a href="/Doctor" class="menu-item">🩺 Bảng điều khiển</a>
+            <a href="/Doctor/Appointment" class="menu-item">📋 Quản lý Lịch hẹn</a>
+            <a href="/Doctor/Schedule" class="menu-item">⏰ Khung giờ làm việc</a>
+            <a href="/Doctor/Article" class="menu-item">📰 Bài viết y khoa</a>
+            <a href="/Notification" class="menu-item">🔔 Thông báo</a>
+            <a href="/Doctor/Profile" class="menu-item">👤 Hồ sơ cá nhân</a>
+            <a href="/Doctor/Profile/ChangePassword" class="menu-item">🔐 Đổi mật khẩu</a>
+            <a href="/" class="menu-item" style="border-top:1px solid #065f46;margin-top:10px;">🌐 Trang chủ hệ thống</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <h2 style="font-size:1.15rem;font-weight:700;">@ViewData["Title"]</h2>
+            <div style="display:flex;align-items:center;gap:14px;">
+                <span style="font-weight:600;color:#065f46;">🩺 @User.Identity?.Name</span>
+                <a href="/Account/Logout" class="btn btn-danger">Đăng xuất</a>
+            </div>
+        </div>
+        <div class="content-area">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">✅ @TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">⚠️ @TempData["Error"]</div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+</body>
+</html>

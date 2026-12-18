@@ -1,0 +1,45 @@
+@model IEnumerable<TblHospital>
+@{
+    ViewData["Title"] = "Quản lý Bệnh viện";
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <form method="get" style="display:flex;gap:10px;flex:1;max-width:450px;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm tên, địa chỉ bệnh viện..." />
+        <button type="submit" class="btn btn-primary">Tìm</button>
+    </form>
+    <a href="/Admin/AdminHospital/Save" class="btn btn-primary">+ Thêm Bệnh viện</a>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên bệnh viện</th>
+                <th>Địa chỉ (TP. Vinh)</th>
+                <th>Điện thoại & Email</th>
+                <th>Chuyên khoa cung cấp</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>#@h.HospitalId</td>
+                    <td style="font-weight:700;">@h.HospitalName</td>
+                    <td>@h.HospitalAddress</td>
+                    <td>@h.PhoneNumber<br /><small style="color:#64748b;">@h.HospitalEmail</small></td>
+                    <td>@string.Join(", ", h.TblHospitalSpecializations.Select(x => x.Specialization?.SpecializationName))</td>
+                    <td style="white-space:nowrap;">
+                        <a href="/Admin/AdminHospital/Save/@h.HospitalId" class="btn btn-warning">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@h.HospitalId" method="post" style="display:inline;" onsubmit="return confirm('Xóa bệnh viện này?');">
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

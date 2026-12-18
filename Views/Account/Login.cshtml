@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="container" style="padding: 50px 20px;">
+    <div style="max-width: 440px; margin: 0 auto; background: #fff; padding: 36px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(15,23,42,0.06);">
+        <h2 style="text-align: center; font-weight: 800; color: var(--secondary); margin-bottom: 8px;">Đăng nhập hệ thống</h2>
+        <p style="text-align: center; color: var(--gray); font-size: 0.92rem; margin-bottom: 24px;">Sử dụng tài khoản Bệnh nhân, Bác sĩ hoặc Quản trị viên</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+            <div class="form-group">
+                <label class="form-label">Địa chỉ Email</label>
+                <input type="email" name="email" class="form-control" placeholder="ví dụ: tinh.nguyenvan@gmail.com" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required />
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
+                <a href="/Account/ForgotPassword" style="color:var(--primary);font-size:0.9rem;font-weight:600;">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Đăng nhập ngay</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 22px; color: var(--gray); font-size: 0.93rem;">
+            Chưa có tài khoản bệnh nhân? <a href="/Account/Register" style="color: var(--primary); font-weight: 700;">Đăng ký ngay</a>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,81 @@
+@model TblMedicalRecord
+@{
+    ViewData["Title"] = $"Hồ sơ bệnh án {Model.RecordCode}";
+}
+
+<div class="container" style="padding: 40px 20px; max-width: 860px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <a href="/PatientProfile" class="btn btn-outline">← Quay lại Hồ sơ cá nhân</a>
+        <button type="button" onclick="window.print()" class="btn btn-primary">🖨️ In hồ sơ bệnh án</button>
+    </div>
+
+    <div class="card">
+        <div class="card-body" style="padding:30px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:16px;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h2 style="color:var(--secondary);margin:0;">HỒ SƠ BỆNH ÁN ĐIỆN TỬ</h2>
+                    <div style="color:var(--gray);font-size:0.9rem;margin-top:4px;">Hệ thống Đặt lịch khám Klinik Vinh</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-weight:800;color:#059669;font-size:1.1rem;">Mã bệnh án: @Model.RecordCode</div>
+                    <div style="font-size:0.85rem;color:var(--gray);">Ngày lập: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#f8fafc;padding:16px;border-radius:10px;margin-bottom:20px;font-size:0.92rem;">
+                <div><strong>Bệnh nhân:</strong> @Model.Patient?.PatientName</div>
+                <div><strong>Giới tính / SĐT:</strong> @Model.Patient?.Gender | @Model.Patient?.PhoneNumber</div>
+                <div><strong>Bác sĩ điều trị:</strong> @Model.Doctor?.DoctorName</div>
+                <div><strong>Chuyên khoa:</strong> @Model.Appointment?.Specialization?.SpecializationName</div>
+                <div><strong>Cơ sở khám:</strong> @Model.Appointment?.Hospital?.HospitalName</div>
+                <div><strong>Ngày giờ khám:</strong> @Model.Appointment?.AppointmentDate.ToString("dd/MM/yyyy") (@Model.Appointment?.AppointmentTime)</div>
+            </div>
+
+            <div style="display:grid;gap:14px;">
+                <div style="background:#ecfdf5;border-left:4px solid #059669;padding:14px;border-radius:8px;">
+                    <div style="font-weight:700;color:#065f46;margin-bottom:4px;">🩺 CHẨN ĐOÁN CHÍNH</div>
+                    <div style="font-size:1.05rem;font-weight:700;color:#0f172a;">@Model.Diagnosis</div>
+                </div>
+
+                <div style="border:1px solid #e2e8f0;padding:14px;border-radius:8px;">
+                    <strong>1. Triệu chứng lâm sàng:</strong>
+                    <p style="margin:6px 0 0;color:#334155;white-space:pre-line;">@(string.IsNullOrWhiteSpace(Model.Symptoms) ? "Không ghi nhận thêm." : Model.Symptoms)</p>
+                </div>
+
+                <div style="border:1px solid #e2e8f0;padding:14px;border-radius:8px;">
+                    <strong>2. Khám lâm sàng &amp; Sinh hiệu:</strong>
+                    <p style="margin:6px 0 0;color:#334155;white-space:pre-line;">@(string.IsNullOrWhiteSpace(Model.ClinicalExamination) ? "Không ghi nhận thêm." : Model.ClinicalExamination)</p>
+                </div>
+
+                <div style="border:1px solid #e2e8f0;padding:14px;border-radius:8px;">
+                    <strong>3. Kết quả xét nghiệm / Cận lâm sàng:</strong>
+                    <p style="margin:6px 0 0;color:#334155;white-space:pre-line;">@(string.IsNullOrWhiteSpace(Model.TestResults) ? "Không có chỉ định hoặc chưa bổ sung." : Model.TestResults)</p>
+                </div>
+
+                <div style="border:1px solid #e2e8f0;padding:14px;border-radius:8px;background:#fffbeb;">
+                    <strong>4. Đơn thuốc &amp; Phác đồ điều trị:</strong>
+                    <p style="margin:6px 0 0;color:#334155;white-space:pre-line;">@(string.IsNullOrWhiteSpace(Model.Prescription) ? "Chưa có đơn thuốc." : Model.Prescription)</p>
+                </div>
+
+                <div style="border:1px solid #e2e8f0;padding:14px;border-radius:8px;">
+                    <strong>5. Lời dặn bác sĩ &amp; Lịch tái khám:</strong>
+                    <p style="margin:6px 0 0;color:#334155;white-space:pre-line;">@(string.IsNullOrWhiteSpace(Model.DoctorAdvice) ? "Tuân thủ điều trị và theo dõi sức khỏe." : Model.DoctorAdvice)</p>
+                    @if (Model.FollowUpDate.HasValue)
+                    {
+                        <div style="margin-top:8px;color:#1d4ed8;font-weight:700;">🗓️ Ngày hẹn tái khám: @Model.FollowUpDate.Value.ToString("dd/MM/yyyy")</div>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.AttachmentUrl))
+                {
+                    <div style="border:1px solid #bfdbfe;background:#eff6ff;padding:14px;border-radius:8px;">
+                        <strong>📎 Tệp kết quả bệnh án đính kèm:</strong>
+                        <div style="margin-top:6px;">
+                            <a href="@Model.AttachmentUrl" target="_blank" class="btn btn-outline">Mở / Tải tệp kết quả (@System.IO.Path.GetFileName(Model.AttachmentUrl))</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

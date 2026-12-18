@@ -1,0 +1,36 @@
+@model IEnumerable<TblHospital>
+@{
+    ViewData["Title"] = "Hệ thống Bệnh viện TP. Vinh";
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:14px;">
+        <div>
+            <h1 style="color:var(--secondary);font-weight:800;">Hệ thống Bệnh viện tại Thành phố Vinh</h1>
+            <p style="color:var(--gray);">Chọn cơ sở y tế phù hợp để tra cứu bác sĩ và đặt lịch khám</p>
+        </div>
+        <form method="get" style="display:flex;gap:10px;">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" style="min-width:260px;" placeholder="Tìm tên bệnh viện hoặc địa chỉ..." />
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+        </form>
+    </div>
+
+    <div class="grid-2">
+        @foreach (var h in Model)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h3 style="color:var(--primary);font-size:1.2rem;margin-bottom:8px;">🏥 @h.HospitalName</h3>
+                    <p style="margin-bottom:6px;"><strong>📍 Địa chỉ:</strong> @h.HospitalAddress</p>
+                    <p style="margin-bottom:6px;"><strong>📞 Điện thoại:</strong> @h.PhoneNumber | <strong>📧</strong> @h.HospitalEmail</p>
+                    <p style="margin-bottom:6px;"><strong>🩺 Phòng khám:</strong> @h.Clinic</p>
+                    <p style="margin-bottom:14px;"><strong>🧬 Chuyên khoa:</strong> @(h.TblHospitalSpecializations.Any() ? string.Join(", ", h.TblHospitalSpecializations.Select(x => x.Specialization?.SpecializationName)) : h.Specializations)</p>
+                    <div style="display:flex;gap:10px;">
+                        <a href="/DoctorPublic?hospitalId=@h.HospitalId" class="btn btn-outline">Xem bác sĩ (@h.TblDoctors.Count(d => d.User != null && d.User.Status == 1))</a>
+                        <a href="/Appointment/Create?hospitalId=@h.HospitalId" class="btn btn-primary">Đặt lịch tại đây</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

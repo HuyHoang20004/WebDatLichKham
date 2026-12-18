@@ -1,0 +1,32 @@
+@model IEnumerable<TblAccessLog>
+@{
+    ViewData["Title"] = "Nhật ký truy cập hệ thống";
+}
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Người dùng</th>
+                <th>Email</th>
+                <th>Hành động</th>
+                <th>Địa chỉ IP</th>
+                <th>Thời gian</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td>#@log.LogId</td>
+                    <td style="font-weight:600;">@(log.User?.UserName ?? "Khách")</td>
+                    <td>@(log.User?.Email ?? "-")</td>
+                    <td>@log.Action</td>
+                    <td>@(log.IpAddress ?? "-")</td>
+                    <td>@log.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,63 @@
+@model IEnumerable<TblContact>
+@{
+    ViewData["Title"] = "Quản lý & Phản hồi Liên hệ";
+    string filter = ViewBag.Filter ?? "all";
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <form method="get" style="display:flex;gap:10px;flex:1;flex-wrap:wrap;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" style="max-width:260px;" placeholder="Tìm tên, email, chủ đề..." />
+        <select name="filter" class="form-control" style="max-width:200px;">
+            <option value="all" selected="@(filter == "all")">Tất cả liên hệ</option>
+            <option value="unreplied" selected="@(filter == "unreplied")">Chưa phản hồi</option>
+            <option value="replied" selected="@(filter == "replied")">Đã phản hồi</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Lọc</button>
+    </form>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Người gửi</th>
+                <th>Chủ đề</th>
+                <th>Nội dung</th>
+                <th>Ngày gửi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>#@c.ContactId</td>
+                    <td><strong>@c.ContactName</strong><br /><small style="color:#64748b;">@c.ContactEmail</small></td>
+                    <td style="font-weight:600;">@c.Subject</td>
+                    <td style="max-width:260px;">@c.Message</td>
+                    <td>@c.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @if (c.Replied)
+                        {
+                            <span class="badge badge-active">Đã phản hồi</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-locked">Chưa phản hồi</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a href="/Admin/AdminContact/Details/@c.ContactId" class="btn @(c.Replied ? "btn-secondary" : "btn-primary")">
+                            @(c.Replied ? "Xem phản hồi" : "Phản hồi")
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@c.ContactId" method="post" style="display:inline;" onsubmit="return confirm('Xóa liên hệ này?');">
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,60 @@
+@model TblHospital
+@{
+    bool isAdd = Model.HospitalId == 0;
+    ViewData["Title"] = isAdd ? "Thêm Bệnh viện mới" : "Cập nhật Bệnh viện";
+    var allSpecs = ViewBag.AllSpecializations as List<TblSpecialization> ?? new List<TblSpecialization>();
+    var selectedIds = ViewBag.SelectedSpecIds as List<int> ?? new List<int>();
+}
+
+<div class="card-box" style="max-width:740px;margin:0 auto;">
+    <h3 style="margin-bottom:20px;">@ViewData["Title"]</h3>
+    <form asp-action="Save" method="post">
+        <input type="hidden" name="HospitalId" value="@Model.HospitalId" />
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Tên bệnh viện *</label>
+            <input type="text" name="HospitalName" value="@Model.HospitalName" class="form-control" required />
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Địa chỉ *</label>
+            <input type="text" name="HospitalAddress" value="@Model.HospitalAddress" class="form-control" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Thành phố *</label>
+                <input type="text" name="City" value="@Model.City" class="form-control" required />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Số điện thoại</label>
+                <input type="text" name="PhoneNumber" value="@Model.PhoneNumber" class="form-control" />
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Email bệnh viện</label>
+                <input type="email" name="HospitalEmail" value="@Model.HospitalEmail" class="form-control" />
+            </div>
+            <div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">Loại phòng khám</label>
+                <input type="text" name="Clinic" value="@Model.Clinic" class="form-control" />
+            </div>
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:8px;">Gán Chuyên khoa trực thuộc</label>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+                @foreach (var s in allSpecs)
+                {
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="checkbox" name="selectedSpecIds" value="@s.SpecializationsId" @(selectedIds.Contains(s.SpecializationsId) ? "checked" : "") />
+                        <span>@s.SpecializationName</span>
+                    </label>
+                }
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+            <a href="/Admin/AdminHospital" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>

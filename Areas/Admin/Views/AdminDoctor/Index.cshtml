@@ -1,0 +1,72 @@
+@model IEnumerable<TblDoctor>
+@{
+    ViewData["Title"] = "Quản lý Bác sĩ";
+    var specs = ViewBag.Specializations as List<TblSpecialization> ?? new List<TblSpecialization>();
+    var hospitals = ViewBag.Hospitals as List<TblHospital> ?? new List<TblHospital>();
+}
+
+<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <form method="get" style="display:flex;gap:10px;flex:1;flex-wrap:wrap;">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" style="max-width:240px;" placeholder="Tìm tên bác sĩ, khoa..." />
+        <select name="specializationId" class="form-control" style="max-width:200px;">
+            <option value="">-- Tất cả chuyên khoa --</option>
+            @foreach (var s in specs)
+            {
+                <option value="@s.SpecializationsId" selected="@(ViewBag.SpecializationId != null && (int)ViewBag.SpecializationId == s.SpecializationsId)">@s.SpecializationName</option>
+            }
+        </select>
+        <select name="hospitalId" class="form-control" style="max-width:220px;">
+            <option value="">-- Tất cả bệnh viện --</option>
+            @foreach (var h in hospitals)
+            {
+                <option value="@h.HospitalId" selected="@(ViewBag.HospitalId != null && (int)ViewBag.HospitalId == h.HospitalId)">@h.HospitalName</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Lọc</button>
+    </form>
+    <a href="/Admin/AdminDoctor/Save" class="btn btn-primary">+ Thêm Bác sĩ</a>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên bác sĩ</th>
+                <th>Chuyên khoa & Khoa</th>
+                <th>Bệnh viện</th>
+                <th>Kinh nghiệm & Bằng cấp</th>
+                <th>Trạng thái TK</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model)
+            {
+                <tr>
+                    <td>#@d.DoctorId</td>
+                    <td style="font-weight:700;">@d.DoctorName<br /><small style="color:#64748b;">@d.User?.Email</small></td>
+                    <td>@d.Specialization?.SpecializationName<br /><small style="color:#64748b;">@d.Department</small></td>
+                    <td>@d.Hospital?.HospitalName</td>
+                    <td>@d.Experience<br /><small style="color:#64748b;">@d.Degree</small></td>
+                    <td>
+                        @if (d.User?.Status == 1)
+                        {
+                            <span class="badge badge-active">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-locked">Đã khóa</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a href="/Admin/AdminDoctor/Save/@d.DoctorId" class="btn btn-warning">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@d.DoctorId" method="post" style="display:inline;" onsubmit="return confirm('Xóa/khóa hồ sơ bác sĩ này?');">
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

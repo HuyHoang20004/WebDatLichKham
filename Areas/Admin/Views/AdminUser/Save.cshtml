@@ -1,0 +1,40 @@
+@model TblUser
+@{
+    bool isAdd = Model.UserId == 0;
+    ViewData["Title"] = isAdd ? "Thêm Tài khoản mới" : "Cập nhật Tài khoản & Phân quyền";
+    var roles = ViewBag.Roles as List<TblRole> ?? new List<TblRole>();
+}
+
+<div class="card-box" style="max-width:620px;margin:0 auto;">
+    <h3 style="margin-bottom:20px;">@ViewData["Title"]</h3>
+    <form asp-action="Save" method="post">
+        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Họ và tên *</label>
+            <input type="text" name="UserName" value="@Model.UserName" class="form-control" required />
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Email đăng nhập *</label>
+            <input type="email" name="Email" value="@Model.Email" class="form-control" required @(isAdd ? "" : "readonly") />
+        </div>
+        <div style="margin-bottom:14px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">@(isAdd ? "Mật khẩu (Mặc định: 123456)" : "Đặt lại mật khẩu mới (bỏ trống nếu không đổi)")</label>
+            <input type="password" name="newPassword" class="form-control" />
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Phân quyền (Role) *</label>
+            <select name="RoleId" class="form-control" required>
+                @foreach (var r in roles)
+                {
+                    <option value="@r.RoleId" selected="@(Model.RoleId == r.RoleId)">@r.RoleName - @r.Description</option>
+                }
+            </select>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Lưu tài khoản</button>
+            <a href="/Admin/AdminUser" class="btn btn-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

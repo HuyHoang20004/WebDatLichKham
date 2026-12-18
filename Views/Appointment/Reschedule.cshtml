@@ -1,0 +1,55 @@
+@model TblAppointment
+@{
+    ViewData["Title"] = "Đổi thời gian lịch hẹn";
+    var slots = ViewBag.AvailableSlots as List<string> ?? new List<string>();
+}
+
+<div class="container" style="padding: 46px 20px;">
+    <div style="max-width: 560px; margin: 0 auto; background: #fff; padding: 34px; border-radius: 16px; border: 1px solid #e2e8f0;">
+        <h2 style="color:var(--secondary);font-weight:800;margin-bottom:10px;">Thay đổi thời gian lịch hẹn #@Model.AppointmentId</h2>
+        <p style="color:var(--gray);margin-bottom:22px;">Bác sĩ: <strong>@Model.Doctor?.DoctorName</strong> — @Model.Hospital?.HospitalName</p>
+
+        <form asp-action="Reschedule" method="post">
+            <input type="hidden" name="id" value="@Model.AppointmentId" />
+
+            <div class="form-group">
+                <label class="form-label">Chọn ngày khám mới *</label>
+                <input id="newDateInput" type="date" name="newDate" value="@Model.AppointmentDate.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Chọn khung giờ trống mới *</label>
+                <select id="newTimeSelect" name="newTime" class="form-control" required>
+                    <option value="">-- Chọn khung giờ --</option>
+                    @foreach (var s in slots)
+                    {
+                        <option value="@s" selected="@(Model.AppointmentTime == s)">@s</option>
+                    }
+                </select>
+            </div>
+
+            <div style="display:flex;gap:12px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">Cập nhật lịch hẹn</button>
+                <a href="/Appointment/MyHistory" class="btn btn-outline">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("newDateInput").addEventListener("change", async function () {
+            const dateVal = this.value;
+            const res = await fetch(`/Appointment/GetAvailableSlots?doctorId=@Model.DoctorId&date=${encodeURIComponent(dateVal)}&excludeAppointmentId=@Model.AppointmentId`);
+            const slots = await res.json();
+            const sel = document.getElementById("newTimeSelect");
+            sel.innerHTML = '<option value="">-- Chọn khung giờ --</option>';
+            slots.forEach(s => {
+                const opt = document.createElement("option");
+                opt.value = s;
+                opt.textContent = s;
+                sel.appendChild(opt);
+            });
+        });
+    </script>
+}

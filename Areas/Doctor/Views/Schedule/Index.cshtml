@@ -1,0 +1,78 @@
+@model IEnumerable<TblSchedule>
+@{
+    ViewData["Title"] = "Đăng ký & Quản lý Khung giờ làm việc";
+}
+
+<div class="card-box">
+    <h3 style="margin-bottom:14px;">+ Thêm khung giờ làm việc mới</h3>
+    <form asp-action="Add" method="post" style="display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;">
+        <div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Ngày áp dụng (để trống = cố định hàng ngày)</label>
+            <input type="date" name="workDate" class="form-control" />
+        </div>
+        <div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;">Khung giờ *</label>
+            <input type="text" name="scheduleTime" class="form-control" placeholder="VD: 08:00 - 09:00 hoặc 14:00 - 15:00" list="presetSlots" required />
+            <datalist id="presetSlots">
+                <option value="07:30 - 08:30"></option>
+                <option value="08:30 - 09:30"></option>
+                <option value="09:30 - 10:30"></option>
+                <option value="10:30 - 11:30"></option>
+                <option value="14:00 - 15:00"></option>
+                <option value="15:00 - 16:00"></option>
+                <option value="16:00 - 17:00"></option>
+            </datalist>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height:42px;">Thêm khung giờ</button>
+    </form>
+</div>
+
+<div class="card-box" style="padding:0;overflow:hidden;">
+    <div style="padding:14px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong>Danh sách khung giờ làm việc của @ViewBag.DoctorName (Doctor ID: #@ViewBag.DoctorId)</strong>
+        <span style="color:#64748b;font-size:0.88rem;">Tổng cộng: <strong>@Model.Count()</strong> khung giờ (đồng bộ từ bảng <code>tblSchedules</code>)</span>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>ID (schedule_id)</th>
+                <th>Phạm vi ngày</th>
+                <th>Khung giờ khám</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int stt = 1; }
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@stt</td>
+                    <td>#@s.ScheduleId</td>
+                    <td>@(s.WorkDate.HasValue ? s.WorkDate.Value.ToString("dd/MM/yyyy") : "Cố định hàng ngày")</td>
+                    <td style="font-weight:700;">@s.ScheduleTime</td>
+                    <td>
+                        @if (s.IsAvailable)
+                        {
+                            <span style="background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;">Đang mở nhận lịch</span>
+                        }
+                        else
+                        {
+                            <span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;">Đang tạm khóa</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <form asp-action="Toggle" asp-route-id="@s.ScheduleId" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-warning">@(s.IsAvailable ? "Tạm khóa" : "Mở lại")</button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@s.ScheduleId" method="post" style="display:inline;" onsubmit="return confirm('Xóa khung giờ này?');">
+                            <button type="submit" class="btn btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                stt++;
+            }
+        </tbody>
+    </table>
+</div>

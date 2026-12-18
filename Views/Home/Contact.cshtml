@@ -1,0 +1,70 @@
+@model TblContact
+@{
+    ViewData["Title"] = "Liên hệ & Hỗ trợ";
+    var hospitals = ViewBag.Hospitals as List<TblHospital> ?? new List<TblHospital>();
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div class="section-header" style="margin-bottom:28px;">
+        <span class="section-badge">Liên hệ</span>
+        <h1 class="section-title">Bạn Có Câu Hỏi? Vui Lòng Liên Hệ Với Chúng Tôi!</h1>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <div class="grid-2" style="gap:28px;align-items:start;">
+        <div class="card">
+            <div class="card-body">
+                <h3 style="color:var(--secondary);margin-bottom:16px;">Gửi câu hỏi hoặc phản hồi</h3>
+                <form asp-action="Contact" method="post">
+                    <div class="grid-2" style="gap:14px;">
+                        <div class="form-group">
+                            <label class="form-label">Tên người gửi *</label>
+                            <input asp-for="ContactName" class="form-control" placeholder="Nhập họ tên..." required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email liên hệ *</label>
+                            <input asp-for="ContactEmail" type="email" class="form-control" placeholder="email@example.com" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tiêu đề *</label>
+                        <input asp-for="Subject" class="form-control" placeholder="Chủ đề câu hỏi hoặc góp ý..." required />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nội dung liên hệ *</label>
+                        <textarea asp-for="Message" rows="5" class="form-control" placeholder="Nhập chi tiết vấn đề cần hỗ trợ..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">✉️ Gửi liên hệ</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <div class="card" style="margin-bottom:20px;">
+                <div class="card-body">
+                    <h3 style="color:var(--primary);margin-bottom:14px;">🏥 Các cơ sở y tế tại Thành phố Vinh</h3>
+                    @foreach (var h in hospitals)
+                    {
+                        <div style="padding:10px 0;border-bottom:1px solid #f1f5f9;">
+                            <div style="font-weight:700;color:var(--secondary);">@h.HospitalName</div>
+                            <div style="font-size:0.88rem;color:var(--gray);">📍 @h.HospitalAddress</div>
+                            <div style="font-size:0.85rem;color:#475569;">📞 @h.PhoneNumber | 📧 @h.HospitalEmail</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card" style="overflow:hidden;">
+                <iframe
+                    title="Bản đồ Thành phố Vinh"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=105.64%2C18.64%2C105.73%2C18.72&amp;layer=mapnik"
+                    style="width:100%;height:260px;border:0;display:block;">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,130 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <h1>Chăm sóc sức khỏe chủ động<br />Đặt lịch khám nhanh tại TP. Vinh</h1>
+            <p>
+                Kết nối trực tiếp bệnh nhân với các bệnh viện và bác sĩ chuyên khoa hàng đầu tại Thành phố Vinh, Nghệ An. Đặt lịch dễ dàng, theo dõi hồ sơ minh bạch và tiết kiệm thời gian chờ đợi.
+            </p>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a href="/Appointment/Create" class="btn" style="background:#fff;color:var(--primary);padding:13px 26px;font-size:1rem;">🗓️ Đặt lịch khám ngay</a>
+                <a href="/DoctorPublic" class="btn" style="border:1.5px solid #93c5fd;color:#fff;padding:13px 26px;font-size:1rem;">🔍 Tìm bác sĩ</a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat-box">
+                    <div class="hero-stat-num">@Model.TotalDoctors</div>
+                    <div class="hero-stat-label">Bác sĩ chuyên khoa</div>
+                </div>
+                <div class="hero-stat-box">
+                    <div class="hero-stat-num">@Model.TotalHospitals</div>
+                    <div class="hero-stat-label">Bệnh viện tại TP. Vinh</div>
+                </div>
+                <div class="hero-stat-box">
+                    <div class="hero-stat-num">@Model.TotalAppointments</div>
+                    <div class="hero-stat-label">Lịch hẹn đã tiếp nhận</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <h3 style="font-size:1.3rem;margin-bottom:14px;">Hệ thống bệnh viện liên kết TP. Vinh</h3>
+            @foreach (var h in Model.Hospitals)
+            {
+                <div style="padding:10px 12px;background:rgba(255,255,255,0.1);border-radius:10px;margin-bottom:10px;">
+                    <div style="font-weight:700;font-size:0.96rem;">🏥 @h.HospitalName</div>
+                    <div style="font-size:0.84rem;color:#dbeafe;">📍 @h.HospitalAddress</div>
+                </div>
+            }
+            <a href="/Home/Hospitals" style="display:inline-block;margin-top:6px;color:#fff;font-weight:700;text-decoration:underline;">Xem tất cả bệnh viện →</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Chuyên khoa</span>
+            <h2 class="section-title">Các Chuyên Khoa Khám Bệnh</h2>
+        </div>
+        <div class="grid-4">
+            @foreach (var spec in Model.Specializations)
+            {
+                <a href="/DoctorPublic?specializationId=@spec.SpecializationsId" class="spec-card" style="display:block;">
+                    <div class="spec-icon">🩺</div>
+                    <h3 style="font-size:1.08rem;font-weight:700;color:var(--secondary);margin-bottom:8px;">@spec.SpecializationName</h3>
+                    <p style="font-size:0.88rem;color:var(--gray);">
+                        @(spec.Description != null && spec.Description.Length > 90 ? spec.Description[..90] + "..." : spec.Description)
+                    </p>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background:#fff;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Bác sĩ</span>
+            <h2 class="section-title">Đội Ngũ Bác Sĩ Tiêu Biểu Tại TP. Vinh</h2>
+        </div>
+        <div class="grid-4">
+            @foreach (var doc in Model.FeaturedDoctors)
+            {
+                <div class="card">
+                    <div class="doctor-avatar">
+                        @if (!string.IsNullOrEmpty(doc.Image) && System.IO.File.Exists(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", doc.Image.TrimStart('/'))))
+                        {
+                            <img src="@doc.Image" alt="@doc.DoctorName" />
+                        }
+                        else
+                        {
+                            <span>👨‍⚕️</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <h3 style="font-size:1.05rem;font-weight:700;color:var(--secondary);margin-bottom:4px;">@doc.DoctorName</h3>
+                        <p style="font-size:0.88rem;color:var(--primary);font-weight:600;margin-bottom:6px;">@doc.Specialization?.SpecializationName</p>
+                        <p style="font-size:0.84rem;color:var(--gray);margin-bottom:14px;">🏥 @doc.Hospital?.HospitalName</p>
+                        <div style="display:flex;gap:8px;">
+                            <a href="/DoctorPublic/Details/@doc.DoctorId" class="btn btn-outline" style="flex:1;padding:8px;font-size:0.85rem;">Chi tiết</a>
+                            <a href="/Appointment/Create?doctorId=@doc.DoctorId" class="btn btn-primary" style="flex:1;padding:8px;font-size:0.85rem;">Đặt lịch</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Kiến thức y khoa</span>
+            <h2 class="section-title">Bài Viết Chăm Sóc Sức Khỏe Mới Nhất</h2>
+        </div>
+        <div class="grid-3">
+            @foreach (var art in Model.LatestArticles)
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <span class="badge" style="background:var(--primary-light);color:var(--primary);margin-bottom:10px;">@art.CategoryId</span>
+                        <h3 style="font-size:1.08rem;font-weight:700;color:var(--secondary);margin-bottom:10px;">@art.Title</h3>
+                        <p style="font-size:0.9rem;color:var(--gray);margin-bottom:14px;">
+                            @(art.Content.Length > 120 ? art.Content[..120] + "..." : art.Content)
+                        </p>
+                        <div style="font-size:0.82rem;color:#64748b;display:flex;justify-content:space-between;margin-bottom:12px;">
+                            <span>✍️ @(art.Doctor?.DoctorName ?? "Quản trị viên")</span>
+                            <span>👁️ @art.Views lượt xem</span>
+                        </div>
+                        <a href="/Article/Details/@art.ArticleId" class="btn btn-outline" style="width:100%;padding:8px;font-size:0.86rem;">Đọc chi tiết →</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

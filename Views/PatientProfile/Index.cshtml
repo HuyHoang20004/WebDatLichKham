@@ -1,0 +1,127 @@
+@model PatientProfileViewModel
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân & Bệnh án";
+}
+
+<div class="container" style="padding: 40px 20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <h2 style="color:var(--secondary);font-weight:800;">Hồ sơ Bệnh nhân, Sức khỏe &amp; Bệnh án</h2>
+        <div style="display:flex;gap:10px;">
+            <a href="/PatientProfile/Edit" class="btn btn-primary">✏️ Chỉnh sửa hồ sơ</a>
+            <a href="/PatientProfile/ChangePassword" class="btn btn-outline">🔐 Đổi mật khẩu</a>
+        </div>
+    </div>
+
+    @if (Model.LateCancelCount > 0)
+    {
+        <div style="background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:12px 16px;border-radius:10px;margin-bottom:20px;font-size:0.92rem;">
+            ⚠️ <strong>Cảnh báo kỷ luật đặt lịch:</strong> Số lần hủy lịch sát giờ hiện tại của bạn là <strong>@Model.LateCancelCount / 3</strong>. Vượt quá 3 lần sẽ bị khóa tài khoản 7 ngày.
+        </div>
+    }
+
+    <div class="grid-2" style="margin-bottom:28px;">
+        <div class="card">
+            <div class="card-body">
+                <h3 style="margin-bottom:16px;color:var(--primary);">👤 Thông tin cá nhân</h3>
+                @if (!string.IsNullOrEmpty(Model.PaImg))
+                {
+                    <img src="@Model.PaImg" alt="@Model.PatientName" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin-bottom:14px;border:2px solid #bfdbfe;" />
+                }
+                <p style="margin-bottom:8px;"><strong>Họ và tên:</strong> @Model.PatientName</p>
+                <p style="margin-bottom:8px;"><strong>Email:</strong> @Model.Email</p>
+                <p style="margin-bottom:8px;"><strong>Số điện thoại:</strong> @(Model.PhoneNumber ?? "Chưa cập nhật")</p>
+                <p style="margin-bottom:8px;"><strong>Ngày sinh:</strong> @(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</p>
+                <p style="margin-bottom:8px;"><strong>Giới tính:</strong> @(Model.Gender ?? "Chưa cập nhật")</p>
+                <p><strong>Địa chỉ:</strong> @(Model.PaAddress ?? "Chưa cập nhật")</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h3 style="margin-bottom:16px;color:var(--primary);">❤️ Chỉ số sức khỏe (tblHealths)</h3>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+                    <div style="background:var(--primary-light);padding:14px;border-radius:10px;text-align:center;">
+                        <div style="font-size:0.82rem;color:var(--gray);">Tuổi</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--secondary);">@(Model.Age?.ToString() ?? "--")</div>
+                    </div>
+                    <div style="background:var(--primary-light);padding:14px;border-radius:10px;text-align:center;">
+                        <div style="font-size:0.82rem;color:var(--gray);">Cân nặng (kg)</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--secondary);">@(Model.Weight?.ToString("0.##") ?? "--")</div>
+                    </div>
+                    <div style="background:var(--primary-light);padding:14px;border-radius:10px;text-align:center;">
+                        <div style="font-size:0.82rem;color:var(--gray);">Chiều cao (cm)</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--secondary);">@(Model.Height?.ToString("0.##") ?? "--")</div>
+                    </div>
+                </div>
+                <p><strong>Tiền sử / Lịch sử khám bệnh:</strong></p>
+                <p style="margin-top:6px;color:var(--gray);background:#f8fafc;padding:12px;border-radius:8px;white-space:pre-line;">
+                    @(string.IsNullOrWhiteSpace(Model.ExaminationHistory) ? "Chưa có ghi nhận tiền sử khám bệnh." : Model.ExaminationHistory)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+                <h3 style="color:var(--primary);margin:0;">📂 Hồ sơ bệnh án của tôi (Bác sĩ đẩy lên sau khám)</h3>
+                <span style="font-size:0.88rem;color:var(--gray);">Tổng cộng: <strong>@Model.MedicalRecords.Count</strong> hồ sơ</span>
+            </div>
+
+            @if (!Model.MedicalRecords.Any())
+            {
+                <div class="alert alert-info">Bạn chưa có hồ sơ bệnh án nào. Sau khi bác sĩ hoàn tất khám và đẩy hồ sơ lên hệ thống, thông tin sẽ hiển thị đầy đủ tại đây.</div>
+            }
+            else
+            {
+                <div style="display:grid;gap:16px;">
+                    @foreach (var rec in Model.MedicalRecords)
+                    {
+                        <div style="border:1px solid #cbd5e1;border-radius:12px;padding:18px;background:#f8fafc;">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                                <div>
+                                    <span style="background:#059669;color:#fff;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">@rec.RecordCode</span>
+                                    <strong style="margin-left:8px;color:var(--secondary);font-size:1.05rem;">Chẩn đoán: @rec.Diagnosis</strong>
+                                </div>
+                                <span style="font-size:0.85rem;color:var(--gray);">📅 Ngày khám: @rec.Appointment?.AppointmentDate.ToString("dd/MM/yyyy") | 🕒 @rec.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:0.9rem;margin-bottom:12px;">
+                                <div><strong>👨‍⚕️ Bác sĩ khám:</strong> @rec.Doctor?.DoctorName</div>
+                                <div><strong>🏥 Cơ sở:</strong> @rec.Appointment?.Hospital?.HospitalName</div>
+                                <div><strong>🧬 Chuyên khoa:</strong> @rec.Appointment?.Specialization?.SpecializationName</div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(rec.Prescription))
+                            {
+                                <div style="background:#fff;border:1px solid #e2e8f0;padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:0.88rem;">
+                                    <strong>💊 Đơn thuốc &amp; Điều trị:</strong>
+                                    <div style="margin-top:4px;white-space:pre-line;color:#334155;">@rec.Prescription</div>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(rec.DoctorAdvice))
+                            {
+                                <div style="background:#ecfdf5;color:#065f46;padding:10px 12px;border-radius:8px;margin-bottom:10px;font-size:0.88rem;">
+                                    <strong>📋 Lời dặn bác sĩ:</strong> @rec.DoctorAdvice
+                                    @if (rec.FollowUpDate.HasValue)
+                                    {
+                                        <span style="margin-left:10px;font-weight:700;">(Tái khám: @rec.FollowUpDate.Value.ToString("dd/MM/yyyy"))</span>
+                                    }
+                                </div>
+                            }
+
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                                <a href="/PatientProfile/MedicalRecordDetails/@rec.RecordId" class="btn btn-primary" style="padding:8px 14px;font-size:0.88rem;">👁️ Xem chi tiết hồ sơ bệnh án</a>
+                                @if (!string.IsNullOrWhiteSpace(rec.AttachmentUrl))
+                                {
+                                    <a href="@rec.AttachmentUrl" target="_blank" class="btn btn-outline" style="padding:8px 14px;font-size:0.88rem;">📎 Tải tệp đính kèm</a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
